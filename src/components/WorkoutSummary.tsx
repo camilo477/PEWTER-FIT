@@ -120,11 +120,12 @@ export function WorkoutSummary({
             {paused && <span className="text-xs text-muted">En pausa</span>}
           </div>
           <button disabled={saving} className="flex min-h-11 items-center gap-1.5"
+            aria-label={paused ? 'Reanudar entrenamiento' : 'Pausar entrenamiento'}
             onClick={() => change(paused ? 'resume' : 'pause')}>
             {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
             {paused ? 'Reanudar' : 'Pausar'}
           </button>
-          <button disabled={saving || savingProgress} aria-haspopup="dialog"
+          <button disabled={saving || savingProgress} aria-haspopup="dialog" aria-label="Finalizar entrenamiento"
             className="min-h-11 text-accent disabled:opacity-50" onClick={() => setDialog('finish')}>
             Finalizar
           </button>

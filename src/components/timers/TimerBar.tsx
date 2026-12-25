@@ -114,7 +114,7 @@ function TimerControls({ timer, ...props }: BarProps & { timer: Timer }) {
           </p>
           <div className="flex flex-wrap gap-x-1 text-[0.8125rem] text-muted">
             {(finished || rest) && <span className="truncate">{timer.name}</span>}
-            {context && <span>{context}</span>}
+            {context && <span>{(finished || rest) && '· '}{context}</span>}
           </div>
         </div>
         <Clock timer={timer} />
@@ -136,7 +136,7 @@ function TimerControls({ timer, ...props }: BarProps & { timer: Timer }) {
               <button className="icon-button" aria-label="Reiniciar temporizador" onClick={() => control('restart')}>
                 <RotateCcw size={17} />
               </button>
-              <button className="text-accent" onClick={() => control('finish')}>Finalizar</button>
+              <button className="text-accent" aria-label="Finalizar temporizador" onClick={() => control('finish')}>Finalizar</button>
               <button className="text-muted" onClick={() => control('cancel')}>Cancelar</button>
             </>
           )}
@@ -169,13 +169,9 @@ export function TimerBar(props: BarProps) {
     const observer = new ResizeObserver(adjust)
     observer.observe(bar)
     adjust()
-    window.addEventListener('resize', revealInput)
-    document.addEventListener('focusin', revealInput)
     return () => {
       observer.disconnect()
       root.style.removeProperty('--timer-height')
-      window.removeEventListener('resize', revealInput)
-      document.removeEventListener('focusin', revealInput)
     }
   }, [visible])
 

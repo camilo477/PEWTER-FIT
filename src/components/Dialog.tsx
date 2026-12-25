@@ -14,17 +14,34 @@ interface DialogProps {
 
 export function Dialog({ title, subtitle, busy, player, hideCloseButton, onClose, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
+  const lastError = useRef<Element | null>(null)
   const titleId = useId()
 
   useEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
     const untrack = trackDialog(dialog)
+    const revealField = () => {
+      const field = dialog.querySelector('form.exercise-form :is(input, select):focus')
+      field?.closest('label')?.scrollIntoView({ block: 'nearest' })
+    }
+    window.addEventListener('resize', revealField)
+    dialog.addEventListener('focusin', revealField)
     return () => {
+      window.removeEventListener('resize', revealField)
+      dialog.removeEventListener('focusin', revealField)
       untrack()
       dialog.close()
     }
   }, [])
+
+  useEffect(() => {
+    const error = ref.current?.querySelector('form [role="alert"]') ?? null
+    if (error && error !== lastError.current) {
+      (error.closest('label') ?? error).scrollIntoView({ block: 'nearest' })
+    }
+    lastError.current = error
+  }, [children])
 
   return (
     <dialog

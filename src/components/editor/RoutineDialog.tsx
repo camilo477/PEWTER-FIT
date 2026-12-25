@@ -26,8 +26,8 @@ export function Confirmation({
     <Dialog title={title} busy={busy} onClose={onClose}>
       {children}
       <div className="flex gap-3">
-        <button className="action-cancel" disabled={busy} onClick={onClose}>{cancel}</button>
-        <button className="action-confirm" disabled={busy} onClick={onConfirm}>{confirm}</button>
+        <button className="action-cancel flex-auto px-2" disabled={busy} onClick={onClose}>{cancel}</button>
+        <button className="action-confirm flex-auto px-2" disabled={busy} onClick={onConfirm}>{confirm}</button>
       </div>
     </Dialog>
   )

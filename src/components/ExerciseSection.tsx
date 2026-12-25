@@ -68,7 +68,7 @@ export function ExerciseList({ date, groups, records, cardio, completed, onToggl
           const expanded = open === exercise.id
           const record = records.find((item) => item.exerciseId === exercise.id)
           const done = record?.sets.filter((set) => set.completed).length ?? 0
-          const progress = record && done && !checked ? `${done} de ${record.sets.length} series` : ''
+          const progress = !expanded && record && done && !checked ? `${done} de ${record.sets.length} series` : ''
           return (
             <li key={exercise.id}>
               <ExerciseRow
@@ -92,6 +92,7 @@ export function ExerciseList({ date, groups, records, cardio, completed, onToggl
                   date={date}
                   exercise={exercise}
                   record={record}
+                  done={done}
                   onChange={(action) => onRecord(exercise, action)}
                 />
               )}

@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Navigation, Pencil } from 'lucide-react'
 import { initialActivity, type Activity, type CardioRecord } from '../../cardio'
 import { pinCardioSession } from '../../db/cardio'
+import { useExercisePanel } from '../../hooks/useExercisePanel'
 import { nativeCardio, type Access, type NativeRoute } from '../../nativeCardio'
 import type { Exercise } from '../../types/workout'
 import { Dialog } from '../Dialog'
@@ -15,13 +16,14 @@ interface CardioPanelProps {
 }
 
 export function CardioPanel({ date, exercise, records }: CardioPanelProps) {
+  const panel = useExercisePanel()
   const { route, access, show } = useTracking()
   const [activity, setActivity] = useState(() => initialActivity(exercise))
   const [form, setForm] = useState<CardioRecord | 'new'>()
   const current = route?.date === date && route.exerciseId === exercise.id && route.status !== 'pending'
 
   return (
-    <div id={`sets-${exercise.id}`} className="space-y-3 border-t border-divider py-3 text-sm">
+    <div ref={panel} id={`sets-${exercise.id}`} className="space-y-3 border-t border-divider py-3 text-sm">
       {records.map((record, index) => (
         <div key={record.id} className="pb-1">
           <div className="flex items-center justify-between font-medium">
@@ -177,8 +179,9 @@ function ActiveRoute({ route, access }: { route: NativeRoute; access: Access }) 
       {failed && <p role="alert" className="text-accent">No se pudo aplicar el cambio. Comprueba la ubicación e inténtalo de nuevo.</p>}
       <div className="flex gap-2">
         <button type="button" className="action-cancel" disabled={busy}
+          aria-label={running ? 'Pausar recorrido' : 'Reanudar recorrido'}
           onClick={() => void control(running ? 'pause' : 'resume')}>{running ? 'Pausar' : 'Reanudar'}</button>
-        <button type="button" className="action-confirm" disabled={busy} onClick={() => void control('finish')}>Finalizar</button>
+        <button type="button" className="action-confirm" disabled={busy} onClick={() => void control('finish')}>Finalizar recorrido</button>
       </div>
     </>
   )

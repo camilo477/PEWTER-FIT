@@ -317,6 +317,24 @@
     border-radius: 1rem;
   }
 
+  /* Con el teclado abierto, reservar el espacio de las acciones al enfocar un campo. */
+  @media (max-height: 32rem) {
+    .app-dialog:has(form.exercise-form) {
+      scroll-padding-block: 0.75rem calc(4.5rem + env(safe-area-inset-bottom));
+    }
+
+    .app-dialog form.exercise-form > div:last-child:has(> .action-confirm) {
+      position: sticky;
+      bottom: 0;
+      padding-block: 0.5rem calc(0.5rem + env(safe-area-inset-bottom));
+      background: var(--color-surface);
+    }
+
+    .app-dialog > div:has(> form.exercise-form) {
+      padding-bottom: 0;
+    }
+  }
+
   @media (min-width: 30rem) {
     .app-dialog {
       margin: auto;

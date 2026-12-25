@@ -16,6 +16,7 @@ interface ActiveField {
 
 interface SetFieldsProps {
   rows: ReturnType<typeof suggestSets>
+  done: number
   settings: WeightSettings
   date: string
   exercise: SetExercise
@@ -31,7 +32,7 @@ function parse(text: string) {
   return /^(?:\d+|\d*\.\d+)$/.test(value) ? Number(value) : NaN
 }
 
-export function SetFields({ rows, settings, date, exercise, onChange }: SetFieldsProps) {
+export function SetFields({ rows, done, settings, date, exercise, onChange }: SetFieldsProps) {
   const [active, setActive] = useState<ActiveField>()
   const [error, setError] = useState('')
   const [removing, setRemoving] = useState<string>()
@@ -113,7 +114,7 @@ export function SetFields({ rows, settings, date, exercise, onChange }: SetField
         {weighted && <span>Peso ({settings.unit})</span>}
         <span>{timed ? 'Segundos' : 'Reps'}</span>
         {timed && <span />}
-        <span>Hecho</span>
+        <span>{done ? `${done}/${rows.length}` : 'Hecho'}</span>
       </div>
       <div className="space-y-1.5">
         {rows.map(({ set, amount, weight }, index) => (

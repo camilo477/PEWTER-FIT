@@ -90,7 +90,7 @@ export function BodyForm({ action, today, heightCm, measurements, onClose }: Bod
                 placeholder={saved ? inputText(saved.waistCm) : undefined}
                 onChange={(event) => setWaist(event.target.value)} />
             </label>
-            {!previous && <p className="text-sm text-muted">{saved
+            {!previous && (!error || saved) && <p className="text-sm text-muted">{saved
               ? 'Los campos que dejes vacíos conservarán el valor guardado para esta fecha.'
               : 'Puedes registrar el peso, la cintura o ambos.'}</p>}
           </>

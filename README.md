@@ -92,8 +92,10 @@ permitiendo completar el ejercicio sin registrar un recorrido.
 
 - En Android, elige **Caminar** o **Trotar** y pulsa **Iniciar recorrido**.
   Espera la indicación de señal GPS. Puedes pausar, reanudar y finalizar
-  desde el ejercicio o la notificación. Al reanudar se toma una nueva
-  posición de referencia. El tiempo y la distancia de la pausa quedan fuera.
+  desde el ejercicio o la notificación. **Finalizar recorrido** deja en
+  marcha el cronómetro del entrenamiento si lo iniciaste. Al reanudar
+  un recorrido en pausa se toma una nueva posición de referencia.
+  El tiempo y la distancia de la pausa quedan fuera.
 - Al finalizar, revisa la distancia, la duración y el ritmo medio por km.
   El ritmo aparece a partir de 10 metros. **Guardar recorrido** marca el
   ejercicio de la fecha de inicio. **Descartar** requiere confirmación.
@@ -242,6 +244,12 @@ Toca un ejercicio con flecha para anotar repeticiones o segundos. Solo se
 abre uno a la vez. Si ya tienes series confirmadas, verás la última sesión
 compatible anterior a esa fecha. Los números atenuados son sugerencias.
 Sin historial, se propone el máximo planificado y el peso queda vacío.
+
+Al desplegar el ejercicio, la página se desplaza solo si hace falta para
+mostrar el registro. Con el panel abierto, el recuento de series confirmadas
+aparece sobre sus círculos. Al cerrarlo, el avance parcial se muestra junto
+al objetivo. Con el teclado abierto, el campo activo se mantiene a la vista
+y los ajustes de valor quedan junto a las series cuando hay espacio.
 
 - Acepta la sugerencia marcando el círculo de la serie o toca un valor para
   cambiarlo. Puedes usar el teclado o los controles **−** y **+**. Al salir

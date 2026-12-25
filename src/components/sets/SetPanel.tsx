@@ -1,6 +1,7 @@
 import { SlidersHorizontal } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { observeReference, type SetReference } from '../../db/performances'
+import { useExercisePanel } from '../../hooks/useExercisePanel'
 import { hasValues, kindOf, modeLabels, plannedSets, suggestSets, usesWeight } from '../../performance'
 import type { ExercisePerformance, SetAction, SetExercise, WeightMode, WeightSettings, WeightUnit } from '../../types/performance'
 import { useTimer } from '../timers/TimerProvider'
@@ -11,6 +12,7 @@ interface SetPanelProps {
   date: string
   exercise: SetExercise
   record?: ExercisePerformance
+  done: number
   onChange: (action: SetAction) => void
 }
 
@@ -18,16 +20,17 @@ function previousResults(previous: ExercisePerformance) {
   return previous.sets.filter((row) => row.completed).map((row) => {
     const load = row.weight == null ? '' : `${row.weight.toLocaleString('es-ES')} ${previous.unit} × `
     const unit = previous.kind === 'seconds' ? ' s' : load ? '' : ' reps'
-    return `${load}${row.amount?.toLocaleString('es-ES')}${unit}`.replaceAll(' ', '\u00a0')
-  }).join(' · ')
+    return <span key={row.id}>{load}{row.amount?.toLocaleString('es-ES')}{unit}</span>
+  })
 }
 
-export function SetPanel({ date, exercise, record, onChange }: SetPanelProps) {
+export function SetPanel({ date, exercise, record, done, onChange }: SetPanelProps) {
   const [reference, setReference] = useState<SetReference | null>()
   const [attempt, setAttempt] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
   const { preferences: timers } = useTimer()
   const kind = kindOf(exercise)
+  const panel = useExercisePanel(!!reference)
 
   useEffect(() => {
     setReference(undefined)
@@ -54,7 +57,8 @@ export function SetPanel({ date, exercise, record, onChange }: SetPanelProps) {
   const configure = (change: Partial<WeightSettings>) => onChange({ type: 'settings', change })
 
   return (
-    <div id={`sets-${exercise.id}`} role="group" aria-label={`Series de ${exercise.name}`} className="pb-2">
+    <div ref={panel} id={`sets-${exercise.id}`} role="group" className="pb-2"
+      aria-label={`${exercise.name}, ${done} de ${rows.length} series completadas`}>
       <div className="-mt-1 flex min-h-11 items-center justify-between gap-1 text-[0.8125rem] text-muted">
         <button
           type="button"
@@ -102,11 +106,12 @@ export function SetPanel({ date, exercise, record, onChange }: SetPanelProps) {
         </div>
       )}
       {previous && (
-        <p className="pb-3 text-[0.8125rem]/5 text-muted wrap-anywhere">
-          Última sesión{previous.mode !== settings.mode && ` (${modeLabels[previous.mode]})`} · {previousResults(previous)}
-        </p>
+        <div className="pb-3 text-[0.8125rem]/5">
+          <p className="text-muted">Última sesión{previous.mode !== settings.mode && ` (${modeLabels[previous.mode]})`}</p>
+          <p className="flex flex-wrap gap-x-4 font-medium tabular-nums wrap-anywhere">{previousResults(previous)}</p>
+        </div>
       )}
-      <SetFields rows={rows} settings={settings} date={date} exercise={exercise} onChange={onChange} />
+      <SetFields rows={rows} done={done} settings={settings} date={date} exercise={exercise} onChange={onChange} />
     </div>
   )
 }

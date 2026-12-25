@@ -25,5 +25,6 @@ la plantilla semanal.
 - [x] 07D. Evolución corporal con altura editable, peso y perímetro de cintura.
 - [x] 08A. Exportación y restauración de datos mediante JSON local en web y Android.
 - [x] 08B. Exportación de vídeos locales en ZIP y restauración aditiva con recuperación automática de las asociaciones del JSON.
-- [ ] 08C. PWA y funcionamiento offline de la web.
-- [ ] 09. Pulido final.
+- [ ] 08C. PWA y funcionamiento offline de la web (opcional, aplazada).
+- [x] 09A. Pulido visual y usabilidad.
+- [ ] 09B. Correcciones tras uso real y preparación de versión estable.
