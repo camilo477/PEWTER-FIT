@@ -18,7 +18,7 @@ export function useWorkoutSession(date: string, observing: boolean) {
   const [failedDate, setFailedDate] = useState<string>()
   const [unavailableTimer, setUnavailableTimer] = useState<string>()
 
-  // La cola de escrituras sigue disponible mientras el calendario usa su propia consulta.
+  // La cola de escrituras sigue disponible al consultar Calendario o Progreso.
   useEffect(() => {
     if (observing) return observeSession(date, setResult)
     setResult(undefined)

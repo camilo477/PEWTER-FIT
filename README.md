@@ -16,8 +16,33 @@ La flexibilidad tiene una sola marca y su duración predeterminada es de
 15 minutos, o 30 los miércoles. En sesiones antiguas se conservan los datos originales
 y la marca indica si se completó toda la rutina.
 
-La barra inferior permite ir a **Calendario** o regresar a **Hoy**. Progreso
-sigue deshabilitado.
+La barra inferior permite consultar **Calendario** y **Progreso**, o regresar
+a la fecha actual con **Hoy**.
+
+## Progreso de fuerza
+
+En **Hoy**, abre el ejercicio, escribe el peso y las repeticiones o segundos
+y marca la serie. **Progreso** usa las series confirmadas hasta hoy. Las
+sugerencias, las series pendientes y las marcas rápidas quedan fuera.
+
+Busca el ejercicio por nombre. Si cambiaste el método de carga, la medición
+o el trabajo por lado o pierna, elige la modalidad que quieres consultar.
+La última sesión se compara con la anterior de la misma modalidad.
+
+- Para cargas externas se muestra la serie de mayor peso. En ejercicios
+  asistidos se toma la menor asistencia. Si hay empate, se elige la serie
+  con más repeticiones. Se respeta el peso por mancuerna o la carga adicional.
+- Para series por tiempo se muestran los segundos máximos. Para peso
+  corporal o sesiones sin carga anotada se usan las repeticiones máximas.
+  Un peso de cero sigue siendo una carga registrada.
+- La gráfica usa la unidad de la última sesión comparable y convierte
+  kg y lb solo para visualizar y comparar. Toca un punto para consultar
+  la serie original. La línea aparece cuando hay al menos dos sesiones.
+
+El periodo inicial de tres meses se puede cambiar para filtrar la gráfica
+y el historial. Despliega una fecha para revisar todas las series confirmadas
+en sus unidades originales. **Ver entrenamiento** permite corregirlas en
+la sesión correspondiente. Al volver a **Progreso** se conserva la selección.
 
 ## Calendario e historial
 

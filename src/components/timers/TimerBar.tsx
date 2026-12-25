@@ -6,7 +6,7 @@ import type { SetTimer, Timer } from '../../types/timer'
 import { useTimer } from './TimerProvider'
 
 interface BarProps {
-  date: string
+  date?: string
   blocked: boolean
   unavailableTimer?: string
   onConfirm: (timer: SetTimer, amount: number) => void

@@ -17,7 +17,11 @@ la plantilla semanal.
 - [x] 05B.1. Descansos automáticos y temporizadores de ejercicios.
 - [x] 05B.2. Cronómetro general y resumen del entrenamiento.
 - [x] 06. Calendario mensual e historial de entrenamientos.
-- [ ] 07. Progreso físico y estadísticas.
+- [x] 07A. Evolución de fuerza y pesos levantados.
+- [ ] 07B.1. Registro de cardio y seguimiento GPS.
+- [ ] 07B.2. Historial y evolución de cardio.
+- [ ] 07C. Seguimiento de flexibilidad.
+- [ ] 07D. Altura, peso corporal y cintura.
 - [ ] 08. PWA, funcionamiento offline y copias de seguridad.
 - [ ] 09. Pulido general y revisión de experiencia de usuario.
 

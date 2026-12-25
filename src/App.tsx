@@ -1,27 +1,29 @@
 import { useEffect, useState } from 'react'
-import { BottomNavigation } from './components/BottomNavigation'
+import { BottomNavigation, destinations, type Destination } from './components/BottomNavigation'
 import { WorkoutEditor } from './components/editor/WorkoutEditor'
 import { TimerBar } from './components/timers/TimerBar'
 import { useToday } from './hooks/useToday'
 import { useWorkoutSession } from './hooks/useWorkoutSession'
 import { CalendarScreen } from './screens/CalendarScreen'
+import { ProgressScreen, type StrengthSelection } from './screens/ProgressScreen'
 import { TodayScreen } from './screens/TodayScreen'
 import type { Workout } from './types/workout'
 
 export function App() {
   const today = useToday()
   const [manualDate, setManualDate] = useState<string | null>(null)
-  const [calendar, setCalendar] = useState(false)
+  const [screen, setScreen] = useState<Destination>('today')
   const [calendarDate, setCalendarDate] = useState<string>()
+  const [strength, setStrength] = useState<StrengthSelection>({ months: 3 })
   const [editing, setEditing] = useState<{ date: string; workout: Workout }>()
   const date = editing?.date ?? manualDate ?? today
   const selected = calendarDate ?? today
-  const session = useWorkoutSession(date, !calendar)
+  const session = useWorkoutSession(date, screen === 'today')
   const { failedDate, blocked, retrySave, confirmTime, unavailableTimer } = session
 
   useEffect(() => {
-    document.title = calendar ? 'Calendario · Pewter Fit' : 'Hoy · Pewter Fit'
-  }, [calendar])
+    document.title = `${destinations[screen].name} · Pewter Fit`
+  }, [screen])
 
   function selectDate(id: string) {
     setManualDate(id === today ? null : id)
@@ -30,7 +32,13 @@ export function App() {
   function openWorkout(id: string) {
     selectDate(id)
     setEditing(undefined)
-    setCalendar(false)
+    setScreen('today')
+    window.scrollTo(0, 0)
+  }
+
+  function navigate(destination: Destination) {
+    if (destination === 'today') return openWorkout(today)
+    setScreen(destination)
     window.scrollTo(0, 0)
   }
 
@@ -50,8 +58,10 @@ export function App() {
       ) : (
         <>
           <main className="page-width">
-            {calendar ? (
+            {screen === 'calendar' ? (
               <CalendarScreen today={today} selected={selected} onSelect={setCalendarDate} onOpen={openWorkout} />
+            ) : screen === 'progress' ? (
+              <ProgressScreen today={today} selection={strength} onSelect={setStrength} onOpen={openWorkout} />
             ) : (
               <TodayScreen date={date} today={today} session={session} onSelect={selectDate}
                 onEdit={(workout) => setEditing({ date, workout })} />
@@ -60,7 +70,7 @@ export function App() {
               <div role="alert"
                 className="sticky bottom-(--nav-space) flex items-center justify-between gap-3 bg-surface px-4 py-1 text-sm">
                 <span>
-                  No se pudo guardar tu progreso{(calendar || failedDate !== date) && ` del ${failedDate}`}.
+                  No se pudo guardar tu progreso{(screen !== 'today' || failedDate !== date) && ` del ${failedDate}`}.
                 </span>
                 <button type="button" className="min-h-11 font-medium text-accent" onClick={retrySave}>
                   Reintentar
@@ -68,13 +78,11 @@ export function App() {
               </div>
             )}
           </main>
-          <BottomNavigation calendar={calendar} onToday={() => openWorkout(today)} onCalendar={() => {
-            setCalendar(true)
-            window.scrollTo(0, 0)
-          }} />
+          <BottomNavigation active={screen} onNavigate={navigate} />
         </>
       )}
-      <TimerBar date={calendar ? selected : date} onConfirm={confirmTime} unavailableTimer={unavailableTimer}
+      <TimerBar date={screen === 'calendar' ? selected : screen === 'today' ? date : undefined}
+        onConfirm={confirmTime} unavailableTimer={unavailableTimer}
         blocked={blocked || !!editing} />
     </>
   )
