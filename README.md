@@ -25,32 +25,64 @@ a la fecha actual con **Hoy**.
 En **Hoy**, pulsa el engranaje de la esquina superior derecha para abrir
 **Copias de seguridad**. Puedes hacerlo sin conexión con la aplicación abierta.
 
-1. En el dispositivo de origen, pulsa **Exportar datos**. Android te
-   permite elegir una carpeta. En el PC, el navegador descarga el archivo
-   `PewterFit-AAAA-MM-DD.json`.
-2. Guarda el archivo en un lugar privado. Contiene datos personales sin
-   cifrar. Para cambiar de dispositivo, cópialo sin editar, por ejemplo
-   mediante USB, del teléfono al PC o en sentido contrario.
-3. En el destino, finaliza el cronómetro y cualquier temporizador. Guarda
+### Transferir entrenamientos y vídeos entre el PC y Android
+
+1. En el dispositivo de origen pulsa **Exportar datos**. Guarda el archivo
+   `PewterFit-AAAA-MM-DD.json`. El navegador lo descarga y Android permite
+   elegir una carpeta.
+2. Para llevar también tus vídeos, revisa el número de archivos disponibles
+   y su tamaño en **Vídeos locales**. Pulsa **Exportar vídeos** y guarda
+   `PewterFit-Videos-AAAA-MM-DD.zip`. Si faltan archivos vinculados, la
+   aplicación te avisa y solo incluye los disponibles. Si no hay ninguno,
+   la restauración sigue disponible.
+3. Copia ambos archivos por USB del teléfono al PC o en sentido contrario.
+   Déjalos sin modificar, sin descomprimir y en un lugar privado. Contienen
+   datos personales y vídeos sin cifrar.
+4. En el destino, finaliza el cronómetro y cualquier temporizador. Guarda
    o descarta los recorridos GPS pendientes. Pulsa **Restaurar datos**,
-   elige el JSON y revisa la fecha y las cantidades de la copia.
-4. Usa **Exportar datos actuales** si quieres conservar una copia previa.
-   **Reemplazar datos** sustituye los datos actuales por los del archivo.
-   Puedes cancelar antes de confirmar. Si falla la escritura, los datos
-   anteriores se conservan.
+   elige el JSON y revisa la fecha y las cantidades. **Exportar datos
+   actuales** permite hacer una copia previa. **Reemplazar datos** sustituye
+   los registros y asociaciones en una única transacción. Si falla la
+   escritura, se conservan los datos anteriores.
+5. Pulsa **Restaurar vídeos**, selecciona el ZIP y comprueba el tamaño y
+   cuántos vídeos son nuevos. Confirma con **Restaurar vídeos**. Mantén la
+   aplicación abierta hasta que termine. Puedes cancelar y repetir la
+   importación. Se conservan los archivos completos ya guardados.
 
-La copia incluye las rutinas personalizadas, sesiones y marcas, series,
-duraciones finalizadas, preferencias, recorridos guardados, mediciones y
-enlaces de YouTube. Las cuentas activas y los recorridos pendientes quedan
-fuera. La restauración conserva los archivos de vídeo que ya están en el
-dispositivo. El JSON contiene sus referencias y metadatos. Si falta un
-archivo, puedes volver a seleccionarlo desde **Cambiar vídeo**.
+El JSON de la fase 08A sigue siendo compatible. Incluye rutinas, sesiones,
+marcas, series, duraciones finalizadas, preferencias, recorridos guardados,
+mediciones, enlaces de YouTube y referencias a vídeos locales. Excluye las
+cuentas activas, los recorridos pendientes y los archivos multimedia.
+Restaurarlo conserva los vídeos almacenados en el dispositivo.
 
-El formato 1 identifica a Pewter Fit y el esquema 9 de IndexedDB. La
-aplicación comprueba la integridad del archivo y las relaciones entre
-registros antes de ofrecer el reemplazo. Utiliza únicamente copias de
-confianza. La transferencia es manual y las dos instalaciones siguen
-guardando sus datos por separado.
+El ZIP añade solo los archivos que faltan. Cada vídeo se identifica por
+su contenido y se guarda una sola vez aunque se utilice en varios ejercicios
+o entrenamientos. También puedes importar el ZIP primero. Al coincidir el
+identificador con una referencia del JSON, el vídeo vuelve a estar disponible.
+Importar el ZIP por sí solo conserva las asociaciones actuales. Los enlaces
+de YouTube viajan únicamente en el JSON. Ambos dispositivos siguen guardando
+sus datos por separado.
+
+### Formato y límites de las copias
+
+El JSON usa el formato 1 y el esquema 9 de IndexedDB. El ZIP tiene un
+`manifest.json` independiente de versión 1 y conserva los originales sin
+recompresión. Pewter Fit comprueba las rutas, tipos, tamaños, CRC e
+identificadores de contenido antes de ofrecer la restauración. Utiliza
+únicamente copias de confianza. La reproducción depende de los formatos
+que admita el dispositivo.
+
+La exportación usa `@zip.js/zip.js` con escritura por bloques y ZIP64
+cuando hace falta. Para copias grandes usa Android con WebView actualizado
+o Chrome o Edge de escritorio con selector de destino. En Android el puente
+binario de AndroidX WebKit envía bloques de hasta 512 KiB al archivo elegido
+sin permisos generales de almacenamiento. En navegadores sin escritura
+directa, la descarga convencional admite hasta 256 MiB de vídeos.
+
+El formato admite hasta 4096 vídeos, 256 GiB de contenido y 4 MiB de
+manifiesto. La cuota del navegador, el espacio disponible y el sistema
+de archivos pueden imponer límites menores. Para restaurar, reserva espacio
+tanto para el ZIP como para los vídeos que falten.
 
 ## Recorridos de cardio
 

@@ -84,7 +84,7 @@ export function VideoDialog({
           )}
           {missing && video?.type === 'local' && (
             <p className="py-3 text-sm text-muted wrap-anywhere">
-              El vídeo local {video.file?.fileName} no está en este dispositivo. Puedes volver a seleccionarlo en «Cambiar vídeo».
+              El vídeo local {video.file?.fileName} no está en este dispositivo. Restaura el ZIP en «Copias de seguridad» o vuelve a seleccionarlo en «Cambiar vídeo».
             </p>
           )}
           {video && !missing && (

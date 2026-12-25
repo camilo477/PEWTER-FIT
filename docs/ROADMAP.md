@@ -24,6 +24,6 @@ la plantilla semanal.
 - [x] 07C. Seguimiento de flexibilidad con mediciones de alcance hacia los pies.
 - [x] 07D. Evolución corporal con altura editable, peso y perímetro de cintura.
 - [x] 08A. Exportación y restauración de datos mediante JSON local en web y Android.
-- [ ] 08B. Exportación y restauración de vídeos locales.
+- [x] 08B. Exportación de vídeos locales en ZIP y restauración aditiva con recuperación automática de las asociaciones del JSON.
 - [ ] 08C. PWA y funcionamiento offline de la web.
 - [ ] 09. Pulido final.

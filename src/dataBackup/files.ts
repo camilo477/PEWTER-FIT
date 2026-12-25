@@ -2,11 +2,12 @@ import { Capacitor, registerPlugin } from '@capacitor/core'
 import { dateId } from '../localDate'
 
 interface NativeBackup {
-  chooseDestination(options: { name: string }): Promise<{ selected: boolean }>
+  chooseDestination(options: { name: string; video?: boolean }): Promise<{ selected: boolean }>
+  finishZip(options: { cancel: boolean }): Promise<void>
   write(options: { json: string }): Promise<void>
 }
 
-const android = Capacitor.getPlatform() === 'android' ? registerPlugin<NativeBackup>('Backup') : undefined
+export const android = Capacitor.getPlatform() === 'android' ? registerPlugin<NativeBackup>('Backup') : undefined
 
 export async function saveFile(json: string) {
   const name = `PewterFit-${dateId(new Date())}.json`
@@ -17,8 +18,12 @@ export async function saveFile(json: string) {
     return 'Copia guardada.'
   }
 
+  return downloadFile(name, new Blob([json], { type: 'application/json' }))
+}
+
+export function downloadFile(name: string, file: Blob) {
   const link = document.createElement('a')
-  const url = URL.createObjectURL(new Blob([json], { type: 'application/json' }))
+  const url = URL.createObjectURL(file)
   link.href = url
   link.download = name
   link.click()
