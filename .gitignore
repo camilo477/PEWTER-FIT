@@ -55,6 +55,17 @@ local-data/
 *.indexeddb.leveldb/
 *.indexeddb.blob/
 PewterFitDB*.json
+videos/
+*.[mM][pP]4
+*.[wW][eE][bB][mM]
+*.[mM][oO][vV]
+*.m4v
+*.avi
+*.mkv
+*.ogv
+*.3gp
+*.mpeg
+*.mpg
 private/
 *.local.json
 exports/

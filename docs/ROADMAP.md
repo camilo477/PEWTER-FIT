@@ -7,9 +7,14 @@ los entrenamientos históricos tal como se realizaron.
 - [x] 01. Base del proyecto y diseño de Hoy.
 - [x] 02. Rutina semanal completa y navegación entre días.
 - [x] 03. Checklist persistente y almacenamiento local.
+- [x] 03B. Vídeos opcionales y simplificación de flexibilidad.
 - [ ] 04. Editor de rutinas y ejercicios.
 - [ ] 05. Registro de pesos, series y temporizadores.
 - [ ] 06. Calendario e historial.
 - [ ] 07. Progreso físico y estadísticas.
 - [ ] 08. PWA, funcionamiento offline y copias de seguridad.
 - [ ] 09. Pulido general y revisión de experiencia de usuario.
+
+En la fase 08, las copias de seguridad deberán incluir los archivos de vídeo,
+preferiblemente mediante una exportación opcional separada de las rutinas,
+las sesiones y los enlaces.

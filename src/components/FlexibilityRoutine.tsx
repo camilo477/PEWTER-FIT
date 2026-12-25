@@ -19,6 +19,7 @@ export function FlexibilityRoutine({ routine, completed, onToggle }: Flexibility
   return (
     <>
       <ExerciseRow
+        id={routine.id}
         name={routine.name}
         details={exerciseDetails(routine) + partial}
         checked={checked}
@@ -34,6 +35,7 @@ export function FlexibilityRoutine({ routine, completed, onToggle }: Flexibility
             {round.stretches.map((stretch) => (
               <li key={stretch.id}>
                 <ExerciseRow
+                  id={stretch.id}
                   name={stretch.name}
                   details={exerciseDetails(stretch)}
                   checked={completed.has(stretch.id)}

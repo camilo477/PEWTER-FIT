@@ -9,13 +9,30 @@ se repite cada semana de forma indefinida, con descanso el sábado y el domingo.
 para consultarlo o usa las flechas para cambiar de semana conservando el día
 de la semana. Pulsa **Hoy** para volver a la fecha actual.
 
-Toca la fila de un ejercicio para marcarlo o desmarcarlo. En flexibilidad,
-toca el nombre o la flecha para ver los estiramientos y usa el círculo para
-marcar toda la rutina. La sesión diaria dura 15 minutos. El miércoles hay
-dos rondas independientes de 15 minutos. La rutina completa cuenta como un
-solo ejercicio en el progreso general.
+Toca el nombre o el círculo de un ejercicio para marcarlo o desmarcarlo.
+La flexibilidad tiene una sola marca y dura 15 minutos, o 30 los miércoles.
+Las sesiones anteriores que ya incluían estiramientos individuales conservan
+su desglose y sus marcas.
 
 Calendario y Progreso siguen deshabilitados.
+
+## Vídeos opcionales
+
+Abre los tres puntos junto al nombre de un ejercicio o entrenamiento y elige
+**Añadir vídeo**. Pega un enlace de YouTube o selecciona un vídeo compatible
+del dispositivo, como MP4 o WebM. Puedes revisar la vista previa antes de
+guardar. El botón de reproducción abre el vídeo sin modificar el progreso.
+Usa el mismo menú para cambiarlo o quitarlo.
+
+Los vídeos se comparten entre fechas del mismo ejercicio o entrenamiento.
+La flexibilidad diaria comparte un vídeo y la del miércoles puede tener otro.
+YouTube necesita conexión y solo se carga al solicitar la reproducción o la
+vista previa. Si el vídeo no se reproduce aquí, usa **Abrir en YouTube**.
+
+Los archivos locales se guardan en el navegador, sin subirlos a un servidor.
+Se pueden ver sin conexión mientras la aplicación esté abierta. Si reutilizas
+el mismo archivo, solo se guarda una copia. Al quitar su última asociación se
+elimina esa copia del navegador y el archivo original sigue en tu dispositivo.
 
 ## Guardado local
 
@@ -26,7 +43,8 @@ Consultar una fecha no crea una sesión.
 
 El progreso se conserva al cerrar el navegador o reiniciar el equipo mientras
 mantengas los datos del sitio en el mismo perfil. Borrar esos datos elimina
-las sesiones. Si se produce un error, pulsa **Reintentar** antes de cerrar la
+las sesiones, los enlaces y los vídeos locales. Si falla el guardado del
+progreso, pulsa **Reintentar** antes de cerrar la
 página. No hay sincronización en la nube.
 
 ## Tecnologías

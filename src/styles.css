@@ -136,4 +136,105 @@
   .nav-item:disabled {
     color: var(--color-muted);
   }
+
+  .video-icon {
+    display: grid;
+    flex-shrink: 0;
+    place-items: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    border-radius: 0.75rem;
+  }
+
+  html:has(.video-dialog[open]) {
+    overflow: hidden;
+  }
+
+  .video-dialog {
+    width: min(100%, 28rem);
+    max-width: 100%;
+    max-height: 92dvh;
+    margin: auto auto 0;
+    border-radius: 1.25rem 1.25rem 0 0;
+    color: var(--color-primary);
+    background: var(--color-surface);
+    overscroll-behavior: contain;
+  }
+
+  .video-dialog::backdrop {
+    background: rgb(0 0 0 / 65%);
+  }
+
+  .video-dialog > div {
+    padding: 1.25rem;
+    padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
+  }
+
+  .video-dialog :is(video, iframe) {
+    max-height: 65dvh;
+  }
+
+  .video-dialog form :is(video, iframe) {
+    max-height: max(12.5rem, 30dvh);
+  }
+
+  .video-dialog[data-player="true"] {
+    width: min(100%, 48rem);
+    margin: auto;
+    border-radius: 1rem;
+  }
+
+  @media (min-width: 30rem) {
+    .video-dialog {
+      margin: auto;
+      border-radius: 1rem;
+    }
+  }
+
+  .video-option {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    min-height: 3.25rem;
+    width: 100%;
+    font-size: 0.9375rem;
+  }
+
+  .video-tab {
+    border-radius: 0.625rem;
+    min-height: 2.75rem;
+    color: var(--color-muted);
+  }
+
+  .video-tab[aria-pressed="true"] {
+    background: var(--color-divider);
+    color: var(--color-primary);
+  }
+
+  .video-cancel,
+  .video-confirm {
+    flex: 1;
+    border-radius: 0.75rem;
+    min-height: 2.875rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+    background: var(--color-divider);
+  }
+
+  .video-confirm {
+    color: var(--color-canvas);
+    background: var(--color-accent);
+  }
+
+  .video-dialog button:disabled {
+    opacity: 0.5;
+  }
+
+  @media (hover: hover) {
+    .video-icon:hover,
+    .video-option:hover {
+      color: var(--color-primary);
+      background: var(--color-divider);
+    }
+  }
 }

@@ -1,4 +1,5 @@
 import type { Workout } from '../types/workout'
+import { VideoActions } from './video/VideoActions'
 
 interface WorkoutSummaryProps {
   workout: Workout
@@ -9,7 +10,14 @@ interface WorkoutSummaryProps {
 export function WorkoutSummary({ workout, completed, total }: WorkoutSummaryProps) {
   return (
     <div className="mt-5">
-      <h1 className="text-[1.75rem]/9 font-bold tracking-[-0.035em]">{workout.name}</h1>
+      <div className="flex items-center justify-between">
+        <h1 className="text-[1.75rem]/9 font-bold tracking-[-0.035em]">{workout.name}</h1>
+        {!workout.isRest && (
+          <div className="-my-1 -mr-2">
+            <VideoActions target={`workout:${workout.id}`} name={workout.name} />
+          </div>
+        )}
+      </div>
       <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-sm text-muted">
         <p>
           {workout.location && `${workout.location} · `}{workout.description}

@@ -1,5 +1,4 @@
 import type { ExerciseDefinition, ExerciseGroup, Workout } from '../types/workout'
-import { dailyFlexibility, fullFlexibility } from './flexibility'
 
 function group(
   id: ExerciseGroup['id'],
@@ -23,7 +22,9 @@ const walkToGym = group('cardio', 'Cardio', [
 const walkHome = group('return', 'Regreso', [
   { id: 'walk-home', name: 'Caminar a casa', distanceKm: 1.5 },
 ])
-const flexibility = group('flexibility', 'Flexibilidad', [dailyFlexibility])
+const flexibility = group('flexibility', 'Flexibilidad', [
+  { id: 'daily-flexibility', name: 'Flexibilidad diaria', minutes: 15 },
+])
 
 const rest = {
   name: 'Día de descanso',
@@ -101,7 +102,9 @@ export const weeklyRoutine: Workout[] = [
         { id: 'assisted-squat', name: 'Sentadilla profunda asistida', sets: 3, seconds: 30 },
         { id: 'single-leg-balance', name: 'Equilibrio sobre una pierna', sets: 3, seconds: 30, per: 'side' },
       ]),
-      group('flexibility', 'Flexibilidad', [fullFlexibility]),
+      group('flexibility', 'Flexibilidad', [
+        { id: 'full-flexibility', name: 'Flexibilidad completa', minutes: 30 },
+      ]),
     ],
   },
   {

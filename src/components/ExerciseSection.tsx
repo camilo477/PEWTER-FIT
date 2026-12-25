@@ -42,6 +42,7 @@ export function ExerciseSection({ group, completed, onToggle }: ExerciseSectionP
               />
             ) : (
               <ExerciseRow
+                id={exercise.id}
                 name={exercise.name}
                 details={exerciseDetails(exercise)}
                 checked={completed.has(exercise.id)}

@@ -20,7 +20,7 @@ export function exerciseDetails(exercise: Exercise | Stretch) {
   return `${exercise.sets} series × ${target}${per}`
 }
 
-// La rutina se completa a partir de sus estiramientos, sin guardar un segundo check.
+// Solo las sesiones anteriores a la fase 03B guardan marcas por estiramiento.
 export function checkIds(exercise: Exercise) {
   if ('rounds' in exercise) {
     return exercise.rounds.flatMap((round) => round.stretches.map((stretch) => stretch.id))
