@@ -2,7 +2,6 @@ import { Activity, Dumbbell, Footprints, HeartPulse, PersonStanding } from 'luci
 import { checkIds, exerciseDetails } from '../exercises'
 import type { ExerciseGroup } from '../types/workout'
 import { ExerciseRow } from './ExerciseRow'
-import { FlexibilityRoutine } from './FlexibilityRoutine'
 
 const icons = {
   warmup: Activity,
@@ -32,25 +31,20 @@ export function ExerciseSection({ group, completed, onToggle }: ExerciseSectionP
         {group.name}
       </h2>
       <ul className="divide-y divide-divider rounded-2xl bg-surface px-4">
-        {group.exercises.map((exercise) => (
-          <li key={exercise.id}>
-            {'rounds' in exercise ? (
-              <FlexibilityRoutine
-                routine={exercise}
-                completed={completed}
-                onToggle={onToggle}
-              />
-            ) : (
+        {group.exercises.map((exercise) => {
+          const ids = checkIds(exercise)
+          return (
+            <li key={exercise.id}>
               <ExerciseRow
                 id={exercise.id}
                 name={exercise.name}
                 details={exerciseDetails(exercise)}
-                checked={completed.has(exercise.id)}
-                onToggle={() => onToggle(checkIds(exercise))}
+                checked={ids.every((id) => completed.has(id))}
+                onToggle={() => onToggle(ids)}
               />
-            )}
-          </li>
-        ))}
+            </li>
+          )
+        })}
       </ul>
     </section>
   )

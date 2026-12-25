@@ -10,9 +10,9 @@ para consultarlo o usa las flechas para cambiar de semana conservando el día
 de la semana. Pulsa **Hoy** para volver a la fecha actual.
 
 Toca el nombre o el círculo de un ejercicio para marcarlo o desmarcarlo.
-La flexibilidad tiene una sola marca y dura 15 minutos, o 30 los miércoles.
-Las sesiones anteriores que ya incluían estiramientos individuales conservan
-su desglose y sus marcas.
+La flexibilidad tiene una sola marca en todas las fechas y dura 15 minutos,
+o 30 los miércoles. En sesiones antiguas se conservan los datos originales
+y la marca indica si se completó toda la rutina.
 
 Calendario y Progreso siguen deshabilitados.
 

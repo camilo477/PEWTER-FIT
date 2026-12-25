@@ -1,10 +1,10 @@
-import type { Exercise, Stretch } from './types/workout'
+import type { Exercise } from './types/workout'
 
 function range(min: number, max = min) {
   return min === max ? String(min) : `${min}–${max}`
 }
 
-export function exerciseDetails(exercise: Exercise | Stretch) {
+export function exerciseDetails(exercise: Exercise) {
   if ('distanceKm' in exercise) {
     return `${exercise.distanceKm.toLocaleString('es-ES')} km`
   }
