@@ -2,6 +2,7 @@ import { useCallback, useState } from 'react'
 import { CardioProgress, type CardioSelection } from '../components/progress/CardioProgress'
 import { PeriodPicker, periodStart, ReadError, type Period } from '../components/progress/ProgressControls'
 import { ExercisePicker } from '../components/progress/ExercisePicker'
+import { FlexibilityProgress } from '../components/progress/FlexibilityProgress'
 import { ProgressChart } from '../components/progress/ProgressChart'
 import { StrengthHistory } from '../components/progress/StrengthHistory'
 import { readStrengthExercises, readStrengthHistory } from '../db/strength'
@@ -9,10 +10,17 @@ import { useLocalQuery } from '../hooks/useLocalQuery'
 import { localDate } from '../localDate'
 import { setText, signedChange, type StrengthTrend } from '../strength'
 
+const sections = [
+  { id: 'strength', label: 'Fuerza' },
+  { id: 'cardio', label: 'Cardio' },
+  { id: 'flexibility', label: 'Flexibilidad' },
+] as const
+
 export interface ProgressSelection {
-  section: 'strength' | 'cardio'
+  section: typeof sections[number]['id']
   strength: StrengthSelection
   cardio: CardioSelection
+  flexibilityMonths: Period
 }
 
 interface StrengthSelection {
@@ -111,22 +119,27 @@ export function ProgressScreen({ today, selection, onSelect, onOpen }: ProgressP
   return (
     <>
       <h1 className="text-2xl font-bold tracking-[-0.045em]">Progreso</h1>
-      <div role="group" aria-label="Tipo de progreso" className="mt-3 mb-4 flex gap-6 border-b border-divider">
-        {(['strength', 'cardio'] as const).map((id) => (
+      <div role="group" aria-label="Tipo de progreso" className="mt-3 mb-4 flex flex-wrap gap-x-6 border-b border-divider">
+        {sections.map(({ id, label }) => (
           <button key={id} id={id} type="button" aria-pressed={section === id}
             className="min-h-11 border-b-2 border-transparent text-lg font-semibold tracking-tight text-muted aria-pressed:border-accent aria-pressed:text-primary"
             onClick={() => onSelect({ ...selection, section: id })}>
-            {id === 'strength' ? 'Fuerza' : 'Cardio'}
+            {label}
           </button>
         ))}
       </div>
       <section aria-labelledby={section}>
-        {section === 'strength' ? (
+        {section === 'strength' && (
           <StrengthProgress today={today} selection={selection.strength} onOpen={onOpen}
             onSelect={(strength) => onSelect({ ...selection, strength })} />
-        ) : (
+        )}
+        {section === 'cardio' && (
           <CardioProgress today={today} selection={selection.cardio} onOpen={onOpen}
             onSelect={(cardio) => onSelect({ ...selection, cardio })} />
+        )}
+        {section === 'flexibility' && (
+          <FlexibilityProgress today={today} months={selection.flexibilityMonths}
+            onPeriod={(flexibilityMonths) => onSelect({ ...selection, flexibilityMonths })} />
         )}
       </section>
     </>

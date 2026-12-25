@@ -64,6 +64,25 @@ proceden del GPS o del registro manual. Toca una fila para abrir el
 entrenamiento de esa fecha. Al volver a **Progreso** se conservan los
 filtros y la selección. Las correcciones se reflejan automáticamente.
 
+## Progreso de flexibilidad
+
+En **Progreso → Flexibilidad**, pulsa **Registrar** para anotar tu
+**Alcance hacia los pies**. Escribe cuántos centímetros faltan entre las
+puntas de los dedos de las manos y los dedos de los pies. Puedes usar coma
+o punto decimal. Si ya los tocas, escribe **0**. Mide en condiciones
+similares y sin forzar el movimiento.
+
+La fecha inicial es hoy. Puedes registrar una medición por fecha, incluso
+en días de descanso. El menú de tres puntos del historial permite corregir
+la fecha o la distancia y eliminar una medición previa confirmación.
+Esta medición es opcional e independiente del ejercicio diario.
+
+El resumen compara la última medición con la anterior y con la primera de
+todo el historial. Si ambas referencias coinciden, se muestra el cambio
+una sola vez. El periodo inicial de tres meses filtra la gráfica y el
+historial. Con dos o más mediciones en el periodo, toca un punto para
+consultarlo. Las distancias menores aparecen más arriba.
+
 ## Progreso de fuerza
 
 En **Hoy**, abre el ejercicio, escribe el peso y las repeticiones o segundos
@@ -270,6 +289,10 @@ elimina esa copia del navegador y el archivo original sigue en tu dispositivo.
 
 ## Guardado local
 
+La versión 8 de `PewterFitDB` añade la tabla `flexibilityMeasurements` con
+fecha local única y distancia restante en centímetros. Conserva las tablas
+y los datos anteriores.
+
 Pewter Fit guarda en IndexedDB mediante Dexie.js las sesiones, las versiones
 semanales, los resultados por fecha y ejercicio, las preferencias de carga,
 descanso y avisos y el temporizador activo. La cuenta se guarda al cambiar
@@ -357,7 +380,7 @@ La posición de referencia solo vive en memoria. Los datos de recuperación
 en preferencias privadas de Android contienen identificadores, actividad,
 estado, distancia y tiempos. No se almacenan coordenadas ni se envían a
 servidores. Al guardar, Dexie registra el resultado en `cardioRecords`
-de `PewterFitDB` (versión 7) y actualiza la sesión en una sola transacción.
+de `PewterFitDB` y actualiza la sesión en una sola transacción.
 El identificador evita duplicados si se interrumpe la confirmación nativa.
 El resultado queda pendiente hasta que se guarde o se confirme su descarte.
 

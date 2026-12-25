@@ -15,7 +15,7 @@ interface ChartPoint {
 interface ChartProps {
   data: ChartPoint[]
   label: string
-  unit: 'kg' | 'lb' | 'reps' | 's' | 'km' | 'min/km'
+  unit: 'kg' | 'lb' | 'reps' | 's' | 'km' | 'min/km' | 'cm'
   selectedId?: string
   onSelect?: (id?: string) => void
 }
@@ -44,8 +44,8 @@ export function ProgressChart({ data, label, unit, selectedId, onSelect }: Chart
   const rows = [...data].reverse()
   const pace = unit === 'min/km'
   const labels = scale(rows.map((row) => row.value), unit === 'reps' || pace)
-  // Un ritmo menor representa más velocidad.
-  if (pace) labels.reverse()
+  // Los ritmos más rápidos y las distancias restantes más cortas se muestran arriba.
+  if (pace || unit === 'cm') labels.reverse()
   const axis = labels.map((value) => pace ? formatPace(value) : `${axisValue.format(value)} ${unit}`)
   const left = Math.max(...axis.map((text) => text.length)) * 7 + 12
   const right = width - 8

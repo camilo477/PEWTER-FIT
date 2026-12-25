@@ -22,6 +22,7 @@ export function App() {
     section: 'strength',
     strength: { months: 3 },
     cardio: { activity: 'running', months: 3, metric: 'pace' },
+    flexibilityMonths: 3,
   })
   const [editing, setEditing] = useState<{ date: string; workout: Workout }>()
   const date = editing?.date ?? manualDate ?? today

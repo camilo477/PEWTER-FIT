@@ -21,7 +21,7 @@ la plantilla semanal.
 - [x] 07B.1. Integración Android mediante Capacitor y APK.
 - [x] 07B.2. GPS nativo y seguimiento en segundo plano en Android, con registro manual en web y Android.
 - [x] 07B.3. Historial y evolución de cardio por actividad y periodo.
-- [ ] 07C. Seguimiento de flexibilidad.
+- [x] 07C. Seguimiento de flexibilidad con mediciones de alcance hacia los pies.
 - [ ] 07D. Altura, peso corporal y cintura.
 - [ ] 08. PWA, funcionamiento offline web y respaldos.
 - [ ] 09. Pulido final.
