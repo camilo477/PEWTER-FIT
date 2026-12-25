@@ -42,3 +42,12 @@ export interface Workout extends NamedItem {
   groups: ExerciseGroup[]
   isRest: boolean
 }
+
+export interface WorkoutSession {
+  date: string
+  workoutId: string
+  workoutSnapshot: Workout
+  completedIds: string[]
+  createdAt: string
+  updatedAt: string
+}

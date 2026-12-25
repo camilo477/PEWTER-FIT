@@ -52,6 +52,9 @@ Desktop.ini
 personal-data/
 user-data/
 local-data/
+*.indexeddb.leveldb/
+*.indexeddb.blob/
+PewterFitDB*.json
 private/
 *.local.json
 exports/

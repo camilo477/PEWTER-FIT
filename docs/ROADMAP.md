@@ -6,7 +6,7 @@ los entrenamientos históricos tal como se realizaron.
 
 - [x] 01. Base del proyecto y diseño de Hoy.
 - [x] 02. Rutina semanal completa y navegación entre días.
-- [ ] 03. Checklist persistente y almacenamiento local.
+- [x] 03. Checklist persistente y almacenamiento local.
 - [ ] 04. Editor de rutinas y ejercicios.
 - [ ] 05. Registro de pesos, series y temporizadores.
 - [ ] 06. Calendario e historial.

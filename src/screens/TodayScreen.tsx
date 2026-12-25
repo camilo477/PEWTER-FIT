@@ -6,19 +6,18 @@ import { WorkoutSummary } from '../components/WorkoutSummary'
 import { weeklyRoutine } from '../data/weeklyRoutine'
 import { checkIds } from '../exercises'
 import { useToday } from '../hooks/useToday'
-
-type Sessions = Record<string, ReadonlySet<string>>
+import { useWorkoutSession } from '../hooks/useWorkoutSession'
 
 export function TodayScreen() {
   const today = useToday()
   const [manualDate, setManualDate] = useState<string | null>(null)
-  const [sessions, setSessions] = useState<Sessions>({})
   const date = manualDate ?? today
   // Mediodía local evita interpretar una fecha sin hora como medianoche UTC.
   const selected = new Date(`${date}T12:00:00`)
-  const workout = weeklyRoutine.find((day) => day.weekday === selected.getDay())!
-  const completed = sessions[date] ?? new Set<string>()
-  const exercises = workout.groups.flatMap((group) => group.exercises)
+  const template = weeklyRoutine.find((day) => day.weekday === selected.getDay())!
+  const { workout, completed, toggleChecks, readFailed, retryRead, failedDate, blocked, retrySave } =
+    useWorkoutSession(date, template)
+  const exercises = workout?.groups.flatMap((group) => group.exercises) ?? []
   const count = exercises.filter((exercise) =>
     checkIds(exercise).every((id) => completed.has(id)),
   ).length
@@ -27,26 +26,22 @@ export function TodayScreen() {
     setManualDate(id === today ? null : id)
   }
 
-  function toggleChecks(ids: string[]) {
-    setSessions((current) => {
-      const next = new Set(current[date])
-      const clear = ids.every((id) => next.has(id))
-      for (const id of ids) {
-        if (clear) next.delete(id)
-        else next.add(id)
-      }
-      return { ...current, [date]: next }
-    })
-  }
-
   return (
     <>
       <main id="hoy" className="page-width">
         <TodayHeader today={today} selected={selected} onSelect={selectDate} />
-        <WorkoutSummary workout={workout} completed={count} total={exercises.length} />
-        {!workout.isRest && (
+        {readFailed && (
+          <div role="alert" className="mt-5 flex items-center justify-between gap-3 text-sm">
+            No se pudo cargar tu entrenamiento.
+            <button type="button" className="min-h-11 font-medium text-accent" onClick={retryRead}>
+              Reintentar
+            </button>
+          </div>
+        )}
+        {workout && <WorkoutSummary workout={workout} completed={count} total={exercises.length} />}
+        {workout && !workout.isRest && (
           <div key={date} className="mt-6">
-            <div className="space-y-6">
+            <fieldset className="min-w-0 space-y-6" disabled={blocked}>
               {workout.groups.map((group) => (
                 <ExerciseSection
                   key={group.id}
@@ -55,10 +50,23 @@ export function TodayScreen() {
                   onToggle={toggleChecks}
                 />
               ))}
-            </div>
+            </fieldset>
             <p role="status" className="min-h-13 py-4 text-center text-sm font-medium text-accent">
               {count === exercises.length && 'Entrenamiento completado'}
             </p>
+          </div>
+        )}
+        {failedDate && (
+          <div
+            role="alert"
+            className="sticky bottom-(--nav-space) flex items-center justify-between gap-3 bg-surface px-4 py-1 text-sm"
+          >
+            <span>
+              No se pudo guardar tu progreso{failedDate !== date && ` del ${failedDate}`}.
+            </span>
+            <button type="button" className="min-h-11 font-medium text-accent" onClick={retrySave}>
+              Reintentar
+            </button>
           </div>
         )}
       </main>
