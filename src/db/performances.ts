@@ -1,23 +1,26 @@
 import Dexie, { liveQuery } from 'dexie'
 import { allDone, compatible, defaultSettings, hasValues, kindOf, plannedSets, usesWeight } from '../performance'
+import { defaultRest } from '../timer'
 import type { ExercisePerformance, SetAction, SetExercise, WeightSettings } from '../types/performance'
-import { performances, weightPreferences } from './database'
+import { exerciseRests, performances, weightPreferences } from './database'
 
 export interface SetReference {
   preferences: WeightSettings
+  rest: number
   previous?: ExercisePerformance
 }
 
 export function observeReference(date: string, exercise: SetExercise, receive: (data: SetReference | null) => void) {
   const id = exercise.id
   const subscription = liveQuery(async () => {
-    const [preferences, previous] = await Promise.all([
+    const [preferences, rest, previous] = await Promise.all([
       weightPreferences.get(id),
+      exerciseRests.get(id),
       performances.where('[exerciseId+date]').between([id, Dexie.minKey], [id, date], true, false)
         .reverse().filter((record) => compatible(record, exercise) && record.sets.some((set) => set.completed))
         .first(),
     ])
-    return { preferences: preferences ?? defaultSettings(exercise), previous }
+    return { preferences: preferences ?? defaultSettings(exercise), rest: rest ?? defaultRest(exercise), previous }
   }).subscribe({ next: receive, error: () => receive(null) })
   return () => subscription.unsubscribe()
 }
@@ -42,6 +45,7 @@ export async function applySetAction(date: string, exercise: SetExercise, action
   }
   if (!compatible(record, exercise)) return
   let reopen = false
+  let completedSetId: string | undefined
   if (action.type === 'add') {
     record.sets.push({ id: crypto.randomUUID(), additional: true, completed: false })
     reopen = true
@@ -56,10 +60,13 @@ export async function applySetAction(date: string, exercise: SetExercise, action
       case 'amount':
         row.amount = action.value
         break
+      case 'confirmTime':
       case 'toggle':
+        if (action.type === 'confirmTime' && (record.kind !== 'seconds' || row.completed)) return
         row.completed = !row.completed
         if (row.completed) {
-          row.amount ??= action.amount
+          completedSetId = row.id
+          row.amount = action.type === 'confirmTime' ? action.amount : row.amount ?? action.amount
           if (usesWeight(record) && row.weight === undefined) row.weight = action.weight
         } else {
           reopen = true
@@ -72,5 +79,6 @@ export async function applySetAction(date: string, exercise: SetExercise, action
   }
   record.updatedAt = now
   await performances.put(record)
-  return { clearManual: reopen || allDone(record) }
+  const finished = allDone(record)
+  return { clearManual: reopen || finished, completedSetId, hasPending: !finished }
 }

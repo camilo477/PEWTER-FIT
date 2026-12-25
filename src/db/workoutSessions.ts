@@ -4,9 +4,14 @@ import { checkIds, reconcileProgress } from '../exercises'
 import { addDays, dateId, localDate } from '../localDate'
 import { allDone, canTrack, kindOf, reconcileSets } from '../performance'
 import type { ExercisePerformance, ProgressLoss, SetAction, SetExercise } from '../types/performance'
+import type { SetTimer } from '../types/timer'
 import type { WeeklyPlan, Workout, WorkoutSession } from '../types/workout'
-import { db, performances, sessions, templateVersions, videoAssociations, weightPreferences } from './database'
+import {
+  db, exerciseRests, performances, sessions, templateVersions, timerPreferences, timers,
+  videoAssociations, weightPreferences,
+} from './database'
 import { applySetAction } from './performances'
+import { onSetCompleted } from './timers'
 import { readWeeklyPlan, saveTemplateVersion } from './workoutTemplates'
 
 export type SessionResult =
@@ -71,9 +76,10 @@ export function observeSession(date: string, receive: (result: SessionResult) =>
   return () => subscription.unsubscribe()
 }
 
-export type ProgressChange = { date: string; workout: Workout } & (
-  | { ids: string[] }
-  | { exercise: SetExercise; action: SetAction }
+export type ProgressChange = { date: string } & (
+  | { workout: Workout; ids: string[] }
+  | { workout: Workout; exercise: SetExercise; action: SetAction }
+  | { timer: SetTimer; amount: number }
 )
 
 async function toggleSessionChecks(date: string, ids: string[], completed: Set<string>, now: string) {
@@ -93,14 +99,20 @@ async function toggleSessionChecks(date: string, ids: string[], completed: Set<s
 }
 
 export async function saveProgress(change: ProgressChange) {
-  const { date, workout } = change
-  if (workout.isRest) return
+  const { date } = change
   if (!db.isOpen()) await db.open()
-  await db.transaction('rw', sessions, performances, weightPreferences, async () => {
+  const tables = [sessions, performances, weightPreferences, templateVersions, timers, timerPreferences, exerciseRests]
+  return db.transaction('rw', tables, async () => {
+    if ('timer' in change) {
+      const active = await timers.get('active')
+      if (active?.id !== change.timer.id || active.status !== 'finished' || active.date !== date) return
+    }
     const session = await sessions.get(date)
     const hasRecords = session?.followsTemplate && await performances.where('date').equals(date).first()
     const pinned = session && !followsTemplate(session, !!hasRecords)
-    const snapshot = pinned ? session.workoutSnapshot : workout
+    // El temporizador puede confirmarse desde otra fecha o después de recargar.
+    const snapshot = pinned ? session.workoutSnapshot :
+      'workout' in change ? change.workout : (await readDay(date)).workout
     const exercises = snapshot.groups.flatMap((group) => group.exercises)
     const completed = new Set(session?.completedIds)
     const now = new Date().toISOString()
@@ -110,12 +122,23 @@ export async function saveProgress(change: ProgressChange) {
       await toggleSessionChecks(date, change.ids, completed, now)
     } else {
       // Otra pestaña puede haber sustituido el ejercicio mientras se editaba.
-      const exercise = exercises.find((item) => item.id === change.exercise.id)
-      if (!exercise || !canTrack(exercise) || kindOf(exercise) !== kindOf(change.exercise) ||
-        exercise.per !== change.exercise.per) return
-      const result = await applySetAction(date, exercise, change.action, now)
-      if (!result) return
+      const target = 'timer' in change
+        ? { id: change.timer.exerciseId, per: change.timer.per, kind: 'seconds' }
+        : { ...change.exercise, kind: kindOf(change.exercise) }
+      const exercise = exercises.find((item) => item.id === target.id)
+      if (!exercise || !canTrack(exercise) || kindOf(exercise) !== target.kind || exercise.per !== target.per) {
+        if ('timer' in change) return 'unavailable'
+        return
+      }
+      const action: SetAction = 'timer' in change
+        ? { type: 'confirmTime', id: change.timer.setId, amount: change.amount, weight: change.timer.weight }
+        : change.action
+      const result = await applySetAction(date, exercise, action, now)
+      if (!result) return 'timer' in change ? 'unavailable' : undefined
       if (result.clearManual) completed.delete(exercise.id)
+      if (result.completedSetId) {
+        await onSetCompleted(date, exercise, result.completedSetId, result.hasPending)
+      }
     }
 
     const progress = { completedIds: [...completed], updatedAt: now }
@@ -125,8 +148,8 @@ export async function saveProgress(change: ProgressChange) {
       // La primera marca vuelve a fijar la rutina visible para esta fecha.
       await sessions.put({
         date,
-        workoutId: workout.id,
-        workoutSnapshot: structuredClone(workout),
+        workoutId: snapshot.id,
+        workoutSnapshot: structuredClone(snapshot),
         createdAt: session?.createdAt ?? now,
         ...progress,
       })

@@ -1,5 +1,6 @@
 import { Check, ChevronDown } from 'lucide-react'
 import { useId } from 'react'
+import type { DurationOption } from './timers/DurationForm'
 import { VideoActions } from './video/VideoActions'
 
 interface ExerciseRowProps {
@@ -7,13 +8,14 @@ interface ExerciseRowProps {
   name: string
   details: string
   progress: string
+  duration?: DurationOption
   checked: boolean
   onToggle: () => void
   expanded?: boolean
   onExpand?: () => void
 }
 
-export function ExerciseRow({ id, name, details, progress, checked, onToggle, expanded, onExpand }: ExerciseRowProps) {
+export function ExerciseRow({ id, name, details, progress, duration, checked, onToggle, expanded, onExpand }: ExerciseRowProps) {
   const inputId = useId()
   const textClass = 'flex min-w-0 flex-1 cursor-pointer flex-col justify-center gap-1 py-3.5 pl-4 text-left wrap-anywhere'
   const content = (
@@ -41,7 +43,7 @@ export function ExerciseRow({ id, name, details, progress, checked, onToggle, ex
           {content}
         </button>
       ) : <label htmlFor={inputId} className={textClass}>{content}</label>}
-      <VideoActions target={`exercise:${id}`} name={name} />
+      <VideoActions target={`exercise:${id}`} name={name} duration={duration} />
       <label className="relative flex cursor-pointer items-center py-3.5 pr-4 pl-2">
         <input
           id={inputId}

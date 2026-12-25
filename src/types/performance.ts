@@ -32,7 +32,7 @@ export interface ExercisePerformance extends WeightSettings {
 export type SetAction =
   | { type: 'weight'; id: string; value: number | null }
   | { type: 'amount'; id: string; value: number }
-  | { type: 'toggle'; id: string; amount: number; weight: number | null }
+  | { type: 'toggle' | 'confirmTime'; id: string; amount: number; weight: number | null }
   | { type: 'add' }
   | { type: 'remove'; id: string; confirmed: boolean }
   | { type: 'settings'; change: Partial<WeightSettings> }

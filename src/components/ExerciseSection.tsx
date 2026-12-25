@@ -59,6 +59,9 @@ export function ExerciseList({ date, groups, records, completed, onToggle, onRec
               <ExerciseRow
                 id={exercise.id}
                 name={exercise.name}
+                duration={'minutes' in exercise ? {
+                  date, exerciseId: exercise.id, minutes: exercise.minutes, maxMinutes: exercise.maxMinutes,
+                } : undefined}
                 details={exerciseDetails(exercise, !!progress)}
                 progress={progress}
                 checked={checked}

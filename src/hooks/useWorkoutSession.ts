@@ -7,6 +7,7 @@ import {
 } from '../db/workoutSessions'
 import { allDone } from '../performance'
 import type { SetAction, SetExercise } from '../types/performance'
+import type { SetTimer } from '../types/timer'
 
 export function useWorkoutSession(date: string) {
   const [result, setResult] = useState<SessionResult>()
@@ -14,6 +15,7 @@ export function useWorkoutSession(date: string) {
   const pending = useRef<ProgressChange[]>([])
   const writing = useRef(false)
   const [failedDate, setFailedDate] = useState<string>()
+  const [unavailableTimer, setUnavailableTimer] = useState<string>()
 
   useEffect(() => observeSession(date, setResult), [date, attempt])
 
@@ -42,7 +44,9 @@ export function useWorkoutSession(date: string) {
     setFailedDate(undefined)
     try {
       while (pending.current[0]) {
-        await saveProgress(pending.current[0])
+        const change = pending.current[0]
+        const result = await saveProgress(change)
+        if (result === 'unavailable' && 'timer' in change) setUnavailableTimer(change.timer.id)
         pending.current.shift()
       }
     } catch {
@@ -64,11 +68,19 @@ export function useWorkoutSession(date: string) {
     void flush()
   }
 
+  function confirmTime(timer: SetTimer, amount: number) {
+    if (failedDate) return
+    pending.current.push({ date: timer.date, timer, amount })
+    void flush()
+  }
+
   return {
     workout,
     plan,
     completed,
     records,
+    confirmTime,
+    unavailableTimer,
     recordSet,
     toggleChecks,
     readFailed: current?.status === 'error',

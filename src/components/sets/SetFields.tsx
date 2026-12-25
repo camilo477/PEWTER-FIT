@@ -1,8 +1,9 @@
-import { Check, CircleMinus, Eraser, Minus, Plus } from 'lucide-react'
-import { useState } from 'react'
+import { Check, CircleMinus, Eraser, Minus, Plus, Timer } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { hasValues, usesWeight, type suggestSets } from '../../performance'
-import type { MeasurementKind, SetAction, WeightSettings } from '../../types/performance'
+import type { SetAction, SetExercise, WeightSettings } from '../../types/performance'
 import { Confirmation } from '../editor/RoutineDialog'
+import { useTimer } from '../timers/TimerProvider'
 
 type Column = 'weight' | 'amount'
 interface ActiveField {
@@ -16,7 +17,8 @@ interface ActiveField {
 interface SetFieldsProps {
   rows: ReturnType<typeof suggestSets>
   settings: WeightSettings
-  kind: MeasurementKind
+  date: string
+  exercise: SetExercise
   onChange: (action: SetAction) => void
 }
 
@@ -29,14 +31,22 @@ function parse(text: string) {
   return /^(?:\d+|\d*\.\d+)$/.test(value) ? Number(value) : NaN
 }
 
-export function SetFields({ rows, settings, kind, onChange }: SetFieldsProps) {
+export function SetFields({ rows, settings, date, exercise, onChange }: SetFieldsProps) {
   const [active, setActive] = useState<ActiveField>()
   const [error, setError] = useState('')
   const [removing, setRemoving] = useState<string>()
   const weighted = usesWeight(settings)
-  const timed = kind === 'seconds'
+  const timed = 'seconds' in exercise
+  const { start } = useTimer()
+  // El toque en el reloj puede llegar entre el desenfoque y la lectura de la serie guardada.
+  const pendingSeconds = useRef(new Map<string, number>())
+  useEffect(() => {
+    for (const { set } of rows) {
+      if (pendingSeconds.current.get(set.id) === set.amount) pendingSeconds.current.delete(set.id)
+    }
+  }, [rows])
   const amountLabel = timed ? 'Segundos' : 'Repeticiones'
-  const grid = weighted ? 'series-grid' : 'series-grid no-weight'
+  const grid = `series-grid${weighted ? '' : ' no-weight'}${timed ? ' timed' : ''}`
 
   function commit() {
     setActive(undefined)
@@ -49,6 +59,7 @@ export function SetFields({ rows, settings, kind, onChange }: SetFieldsProps) {
         timed ? 'Usa segundos positivos.' : 'Usa repeticiones enteras positivas.')
       return
     }
+    if (timed && column === 'amount') pendingSeconds.current.set(id, value)
     onChange({ type: column, id, value })
   }
 
@@ -101,6 +112,7 @@ export function SetFields({ rows, settings, kind, onChange }: SetFieldsProps) {
         <span>Serie</span>
         {weighted && <span>Peso ({settings.unit})</span>}
         <span>{timed ? 'Segundos' : 'Reps'}</span>
+        {timed && <span />}
         <span>Hecho</span>
       </div>
       <div className="space-y-1.5">
@@ -118,6 +130,16 @@ export function SetFields({ rows, settings, kind, onChange }: SetFieldsProps) {
             ) : <span className="text-sm text-muted">{index + 1}</span>}
             {weighted && input('weight', index)}
             {input('amount', index)}
+            {timed && (
+              <button type="button" className="icon-button text-accent disabled:opacity-30"
+                aria-label={`Iniciar temporizador de serie ${index + 1}`} disabled={set.completed}
+                onClick={() => start({
+                  kind: 'set', date, exerciseId: exercise.id, name: exercise.name, per: exercise.per,
+                  setId: set.id, number: index + 1, weight,
+                }, pendingSeconds.current.get(set.id) ?? amount)}>
+                <Timer size={19} aria-hidden="true" />
+              </button>
+            )}
             <label className="relative grid size-11 cursor-pointer place-items-center">
               <input
                 type="checkbox" className="sr-only" aria-label={`Completar serie ${index + 1}`}

@@ -1,8 +1,10 @@
-import { Pencil, Play, Plus, RefreshCw, Trash2 } from 'lucide-react'
+import { Pencil, Play, Plus, RefreshCw, Timer, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { setVideo } from '../../db/videos'
 import type { VideoAssociation, VideoTarget, YouTubeVideo } from '../../types/video'
 import { Dialog } from '../Dialog'
+import { DurationForm, type DurationOption } from '../timers/DurationForm'
+import { VideoTimer } from '../timers/TimerBar'
 import { VideoForm } from './VideoForm'
 import { VideoPlayer } from './VideoPlayer'
 
@@ -11,18 +13,19 @@ interface VideoDialogProps {
   name: string
   video?: VideoAssociation
   play: boolean
+  duration?: DurationOption
   onEditWorkout?: () => void
   onClose: () => void
 }
 
-type Mode = 'menu' | 'play' | 'edit' | 'remove'
+type Mode = 'menu' | 'play' | 'edit' | 'remove' | 'timer'
 
-export function VideoDialog({ target, name, video, play, onEditWorkout, onClose }: VideoDialogProps) {
+export function VideoDialog({ target, name, video, play, duration, onEditWorkout, onClose }: VideoDialogProps) {
   const [mode, setMode] = useState<Mode>(play ? 'play' : 'menu')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const editTitle = video ? 'Cambiar vídeo' : 'Añadir vídeo'
-  const title = mode === 'edit' ? editTitle : mode === 'remove' ? 'Quitar vídeo' : name
+  const title = mode === 'edit' ? editTitle : mode === 'remove' ? 'Quitar vídeo' : mode === 'timer' ? 'Temporizador' : name
 
   async function save(source: File | YouTubeVideo | null) {
     if (busy) return
@@ -44,13 +47,18 @@ export function VideoDialog({ target, name, video, play, onEditWorkout, onClose 
   return (
     <Dialog
       title={title}
-      subtitle={mode === 'edit' || mode === 'remove' ? name : undefined}
+      subtitle={mode === 'edit' || mode === 'remove' || mode === 'timer' ? name : undefined}
       player={mode === 'play'}
       busy={busy}
       onClose={onClose}
     >
       {mode === 'menu' && (
         <div className="divide-y divide-divider">
+          {duration && (
+            <button className="video-option" onClick={() => setMode('timer')}>
+              <Timer size={18} aria-hidden="true" /> Iniciar temporizador
+            </button>
+          )}
           {onEditWorkout && (
             <button
               className="video-option"
@@ -81,7 +89,13 @@ export function VideoDialog({ target, name, video, play, onEditWorkout, onClose 
       {mode === 'edit' && (
         <VideoForm name={name} busy={busy} onSave={save} onCancel={onClose} />
       )}
-      {mode === 'play' && video && <VideoPlayer name={name} video={video} />}
+      {mode === 'timer' && duration && <DurationForm duration={duration} name={name} onClose={onClose} />}
+      {mode === 'play' && video && (
+        <>
+          <VideoPlayer name={name} video={video} />
+          <VideoTimer />
+        </>
+      )}
       {mode === 'remove' && (
         <>
           <p className="text-sm">Se quitará el vídeo de todas las fechas de {name}. Tus marcas se conservarán.</p>

@@ -3,6 +3,7 @@ import { Ellipsis, Play } from 'lucide-react'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
 import { videoAssociations } from '../../db/database'
 import type { VideoAssociation, VideoTarget } from '../../types/video'
+import type { DurationOption } from '../timers/DurationForm'
 import { VideoDialog } from './VideoDialog'
 
 interface Selection {
@@ -10,6 +11,7 @@ interface Selection {
   name: string
   video?: VideoAssociation
   play: boolean
+  duration?: DurationOption
   onEditWorkout?: () => void
 }
 
@@ -48,9 +50,9 @@ export function VideoProvider({ children }: { children: ReactNode }) {
   )
 }
 
-type ActionProps = Pick<Selection, 'target' | 'name' | 'onEditWorkout'>
+type ActionProps = Pick<Selection, 'target' | 'name' | 'onEditWorkout' | 'duration'>
 
-export function VideoActions({ target, name, onEditWorkout }: ActionProps) {
+export function VideoActions({ target, name, onEditWorkout, duration }: ActionProps) {
   const { links, open } = useContext(VideoContext)!
   const video = links?.get(target)
 
@@ -68,11 +70,12 @@ export function VideoActions({ target, name, onEditWorkout }: ActionProps) {
       )}
       <button
         type="button"
-        aria-label={onEditWorkout ? `Opciones de entrenamiento de ${name}` : `Opciones de vídeo de ${name}`}
+        aria-label={onEditWorkout ? `Opciones de entrenamiento de ${name}` :
+          duration ? `Opciones de ${name}` : `Opciones de vídeo de ${name}`}
         aria-haspopup="dialog"
         disabled={!links}
         className="icon-button text-muted"
-        onClick={() => open({ target, name, video, play: false, onEditWorkout })}
+        onClick={() => open({ target, name, video, play: false, onEditWorkout, duration })}
       >
         <Ellipsis size={18} aria-hidden="true" />
       </button>

@@ -3,6 +3,8 @@ import { useEffect, useState } from 'react'
 import { observeReference, type SetReference } from '../../db/performances'
 import { hasValues, kindOf, modeLabels, plannedSets, suggestSets, usesWeight } from '../../performance'
 import type { ExercisePerformance, SetAction, SetExercise, WeightMode, WeightSettings, WeightUnit } from '../../types/performance'
+import { useTimer } from '../timers/TimerProvider'
+import { RestSettings, TimerSettings } from '../timers/TimerSettings'
 import { SetFields } from './SetFields'
 
 interface SetPanelProps {
@@ -24,6 +26,7 @@ export function SetPanel({ date, exercise, record, onChange }: SetPanelProps) {
   const [reference, setReference] = useState<SetReference | null>()
   const [attempt, setAttempt] = useState(0)
   const [settingsOpen, setSettingsOpen] = useState(false)
+  const { preferences: timers } = useTimer()
   const kind = kindOf(exercise)
 
   useEffect(() => {
@@ -43,7 +46,7 @@ export function SetPanel({ date, exercise, record, onChange }: SetPanelProps) {
     )
   }
 
-  const { preferences, previous } = reference
+  const { preferences, previous, rest } = reference
   const settings = record ?? preferences
   const rows = suggestSets(exercise, record?.sets ?? plannedSets(exercise.sets), settings, previous)
   const per = exercise.per === 'side' ? 'Por lado' : exercise.per === 'leg' ? 'Por pierna' : ''
@@ -57,11 +60,14 @@ export function SetPanel({ date, exercise, record, onChange }: SetPanelProps) {
           type="button"
           className="flex min-h-11 items-center gap-2 text-left hover:text-primary"
           aria-expanded={settingsOpen}
-          aria-label={`Configurar carga de ${exercise.name}`}
+          aria-label={`Configurar carga y descanso de ${exercise.name}`}
           onClick={() => setSettingsOpen(!settingsOpen)}
         >
           <SlidersHorizontal size={15} aria-hidden="true" />
-          {modeLabels[settings.mode]}{load}
+          <span>
+            {settings.mode === 'none' ? 'Sin peso' : modeLabels[settings.mode]}{load} ·{' '}
+            <span className="inline-block">{timers.automatic && rest ? `Descanso ${rest} s` : 'Sin descanso'}</span>
+          </span>
         </button>
         {per && <span className="shrink-0">{per}</span>}
       </div>
@@ -91,6 +97,8 @@ export function SetPanel({ date, exercise, record, onChange }: SetPanelProps) {
               Los cambios se aplicarán a las próximas sesiones. Esta conserva su carga original.
             </p>
           )}
+          <RestSettings key={rest} exerciseId={exercise.id} seconds={rest} />
+          <TimerSettings showRest />
         </div>
       )}
       {previous && (
@@ -98,7 +106,7 @@ export function SetPanel({ date, exercise, record, onChange }: SetPanelProps) {
           Última sesión{previous.mode !== settings.mode && ` (${modeLabels[previous.mode]})`} · {previousResults(previous)}
         </p>
       )}
-      <SetFields rows={rows} settings={settings} kind={kind} onChange={onChange} />
+      <SetFields rows={rows} settings={settings} date={date} exercise={exercise} onChange={onChange} />
     </div>
   )
 }

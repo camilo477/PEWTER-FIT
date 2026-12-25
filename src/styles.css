@@ -18,7 +18,8 @@
 @layer base {
   html {
     --nav-height: 4.25rem;
-    --nav-space: calc(var(--nav-height) + env(safe-area-inset-bottom) + 1px);
+    --nav-base: calc(var(--nav-height) + env(safe-area-inset-bottom) + 1px);
+    --nav-space: calc(var(--nav-base) + var(--timer-height, 0px));
 
     color-scheme: dark;
     background: var(--color-canvas);
@@ -119,6 +120,24 @@
 
   .series-grid.no-weight {
     grid-template-columns: 2.75rem minmax(0, 1fr) 2.75rem;
+  }
+
+  .series-grid.timed {
+    grid-template-columns: 2.75rem repeat(2, minmax(0, 1fr)) repeat(2, 2.75rem);
+    gap: 0.25rem;
+  }
+
+  .series-grid.timed.no-weight {
+    grid-template-columns: 2.75rem minmax(0, 1fr) repeat(2, 2.75rem);
+  }
+
+  .timer-bar {
+    bottom: var(--nav-base);
+  }
+
+  .timer-bar button {
+    min-height: 2.75rem;
+    min-width: 2.75rem;
   }
 
   .series-value {

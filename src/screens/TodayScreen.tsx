@@ -4,6 +4,7 @@ import { ExerciseList } from '../components/ExerciseSection'
 import { TodayHeader } from '../components/TodayHeader'
 import { WorkoutSummary } from '../components/WorkoutSummary'
 import { WorkoutEditor } from '../components/editor/WorkoutEditor'
+import { TimerBar } from '../components/timers/TimerBar'
 import { localDate } from '../localDate'
 import { checkIds } from '../exercises'
 import { useToday } from '../hooks/useToday'
@@ -16,8 +17,10 @@ export function TodayScreen() {
   const [editing, setEditing] = useState<{ date: string; workout: Workout }>()
   const date = editing?.date ?? manualDate ?? today
   const selected = localDate(date)
-  const { workout, plan, completed, records, recordSet, toggleChecks, readFailed, retryRead, failedDate, blocked, retrySave } =
-    useWorkoutSession(date)
+  const {
+    workout, plan, completed, records, recordSet, toggleChecks, readFailed, retryRead,
+    failedDate, blocked, retrySave, confirmTime, unavailableTimer,
+  } = useWorkoutSession(date)
   const exercises = workout?.groups.flatMap((group) => group.exercises) ?? []
   const count = exercises.filter((exercise) =>
     checkIds(exercise).every((id) => completed.has(id)),
@@ -27,25 +30,21 @@ export function TodayScreen() {
     setManualDate(id === today ? null : id)
   }
 
-  if (editing) {
-    return (
-      <WorkoutEditor
-        date={editing.date}
-        workout={editing.workout}
-        completed={completed}
-        records={records}
-        plan={plan}
-        retryRead={retryRead}
-        onClose={() => {
-          selectDate(editing.date)
-          setEditing(undefined)
-          window.scrollTo(0, 0)
-        }}
-      />
-    )
-  }
-
-  return (
+  const screen = editing ? (
+    <WorkoutEditor
+      date={editing.date}
+      workout={editing.workout}
+      completed={completed}
+      records={records}
+      plan={plan}
+      retryRead={retryRead}
+      onClose={() => {
+        selectDate(editing.date)
+        setEditing(undefined)
+        window.scrollTo(0, 0)
+      }}
+    />
+  ) : (
     <>
       <main id="hoy" className="page-width">
         <TodayHeader today={today} selected={selected} onSelect={selectDate} />
@@ -97,6 +96,12 @@ export function TodayScreen() {
         )}
       </main>
       <BottomNavigation onToday={() => setManualDate(null)} />
+    </>
+  )
+  return (
+    <>
+      {screen}
+      <TimerBar date={date} onConfirm={confirmTime} unavailableTimer={unavailableTimer} blocked={blocked || !!editing} />
     </>
   )
 }

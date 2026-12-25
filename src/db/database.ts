@@ -1,5 +1,6 @@
 import Dexie from 'dexie'
 import type { ExercisePerformance, WeightSettings } from '../types/performance'
+import type { Timer, TimerPreferences } from '../types/timer'
 import type { VideoAsset, VideoAssociation, VideoTarget } from '../types/video'
 import type { Workout, WorkoutSession, WorkoutTemplateVersion } from '../types/workout'
 
@@ -15,7 +16,15 @@ db.version(4).stores({
   performances: '[date+exerciseId], [exerciseId+date], date',
   weightPreferences: 'exerciseId',
 })
+db.version(5).stores({
+  timerPreferences: '',
+  exerciseRests: '',
+  timers: '',
+})
 
+export const timerPreferences = db.table<TimerPreferences, 'global'>('timerPreferences')
+export const exerciseRests = db.table<number, string>('exerciseRests')
+export const timers = db.table<Timer, 'active'>('timers')
 export const sessions = db.table<WorkoutSession, string>('sessions')
 export const performances = db.table<ExercisePerformance, [string, string]>('performances')
 export const weightPreferences = db.table<WeightSettings & { exerciseId: string }, string>('weightPreferences')

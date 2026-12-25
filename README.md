@@ -40,6 +40,36 @@ general en ese momento, las series se desmarcan y conservan sus valores.
 Marcar el ejercicio manualmente deja intactas las series parciales y no
 genera resultados. La barra de progreso siempre cuenta ejercicios.
 
+## Descansos y temporizadores
+
+Al confirmar una serie de hoy, el descanso empieza si aún quedan series
+pendientes del ejercicio, incluidas las adicionales. La marca rápida del
+ejercicio y los cambios en otras fechas mantienen su funcionamiento habitual.
+Puedes pausar, continuar, sumar o restar 15 segundos u omitir el descanso
+sin aviso. Los ajustes de 15 segundos solo afectan a la cuenta actual.
+
+- Toca el método de carga en las series para cambiar el descanso de ese
+  ejercicio o desactivar los descansos automáticos para todos. El valor
+  inicial es de 90 segundos en fuerza y de 60 en series por tiempo,
+  estabilidad y abdomen. También puedes elegir un tiempo personalizado.
+- En una serie por tiempo, ajusta los segundos y toca el reloj de su fila.
+  Al vencer el tiempo o pulsar **Finalizar**, puedes corregir los segundos
+  antes de **Confirmar serie**. Para trabajar ambos lados o piernas, repite
+  la cuenta del otro lado y confirma una sola vez.
+- En ejercicios por minutos, abre los tres puntos y elige **Iniciar
+  temporizador**. Si hay un rango, elige la duración. Puedes abrir el vídeo
+  durante la cuenta. El ejercicio queda pendiente hasta que lo marques.
+
+Hay una sola cuenta a la vez. Un ejercicio sustituye el descanso y tiene
+prioridad si registras otra serie mientras tanto. La barra conserva su
+fecha de origen al cambiar de día. La cuenta se recupera al recargar y
+se recalcula con la hora real al volver a la aplicación.
+
+Los avisos se ajustan en el panel de series o al preparar una cuenta por
+minutos. La vibración empieza activada y el sonido desactivado. El navegador
+puede exigir una interacción para habilitar el audio. Si Android suspende
+la pestaña o bloquea la pantalla, el aviso puede retrasarse o no emitirse.
+
 ## Personalizar un entrenamiento
 
 Selecciona una fecha con entrenamiento, abre los tres puntos junto al nombre
@@ -124,8 +154,10 @@ elimina esa copia del navegador y el archivo original sigue en tu dispositivo.
 ## Guardado local
 
 Pewter Fit guarda en IndexedDB mediante Dexie.js las sesiones, las versiones
-semanales, los resultados por fecha y ejercicio y las preferencias de carga
-por ejercicio. Abrir el registro no crea una sesión. La primera marca o el
+semanales, los resultados por fecha y ejercicio, las preferencias de carga,
+descanso y avisos y el temporizador activo. La cuenta se guarda al cambiar
+de estado y queda fuera de las plantillas y copias de rutina.
+Abrir el registro no crea una sesión. La primera marca o el
 primer valor introducido fija la rutina de esa fecha. Desmarcar todos los
 ejercicios conserva la sesión.
 
