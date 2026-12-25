@@ -1,9 +1,22 @@
 # Pewter Fit
 
-Aplicación personal de entrenamiento de fuerza, cardio y movilidad. La pantalla
-**Hoy** muestra la rutina de demostración del lunes 4 de enero de 2027. Toca
-una fila para marcar o desmarcar el ejercicio y actualizar el progreso.
-Al recargar la página se reinicia la lista.
+Aplicación personal de entrenamiento de fuerza, cardio y movilidad. La rutina
+se repite cada semana de forma indefinida, con descanso el sábado y el domingo.
+
+## Uso
+
+**Hoy** abre el entrenamiento de la fecha local del dispositivo. Toca un día
+para consultarlo o usa las flechas para cambiar de semana conservando el día
+de la semana. Pulsa **Hoy** para volver a la fecha actual.
+
+Toca la fila de un ejercicio para marcarlo o desmarcarlo. En flexibilidad,
+toca el nombre o la flecha para ver los estiramientos y usa el círculo para
+marcar toda la rutina. La sesión diaria dura 15 minutos. El miércoles hay
+dos rondas independientes de 15 minutos. La rutina completa cuenta como un
+solo ejercicio en el progreso general.
+
+Cada fecha conserva sus marcas en memoria mientras la página sigue abierta.
+Al recargarla o cerrarla se pierden. Calendario y Progreso siguen deshabilitados.
 
 ## Tecnologías
 

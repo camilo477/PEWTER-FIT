@@ -1,9 +1,14 @@
-import { Check, Dumbbell, Footprints, HeartPulse, PersonStanding } from 'lucide-react'
+import { Activity, Dumbbell, Footprints, HeartPulse, PersonStanding } from 'lucide-react'
+import { checkIds, exerciseDetails } from '../exercises'
 import type { ExerciseGroup } from '../types/workout'
+import { ExerciseRow } from './ExerciseRow'
+import { FlexibilityRoutine } from './FlexibilityRoutine'
 
 const icons = {
+  warmup: Activity,
   cardio: HeartPulse,
   strength: Dumbbell,
+  stability: Dumbbell,
   return: Footprints,
   flexibility: PersonStanding,
 }
@@ -11,7 +16,7 @@ const icons = {
 interface ExerciseSectionProps {
   group: ExerciseGroup
   completed: ReadonlySet<string>
-  onToggle: (id: string) => void
+  onToggle: (ids: string[]) => void
 }
 
 export function ExerciseSection({ group, completed, onToggle }: ExerciseSectionProps) {
@@ -27,25 +32,22 @@ export function ExerciseSection({ group, completed, onToggle }: ExerciseSectionP
         {group.name}
       </h2>
       <ul className="divide-y divide-divider rounded-2xl bg-surface px-4">
-        {group.exercises.map(({ id, name, details }) => (
-          <li key={id}>
-            <label className="exercise relative -mx-4 flex cursor-pointer items-center justify-between gap-3 px-4 py-3.5">
-              <input
-                type="checkbox"
-                className="sr-only"
-                checked={completed.has(id)}
-                onChange={() => onToggle(id)}
+        {group.exercises.map((exercise) => (
+          <li key={exercise.id}>
+            {'rounds' in exercise ? (
+              <FlexibilityRoutine
+                routine={exercise}
+                completed={completed}
+                onToggle={onToggle}
               />
-              <span className="flex flex-col gap-1">
-                <span className="exercise-name text-base/5 font-medium tracking-[-0.015em]">
-                  {name}
-                </span>
-                <span className="text-sm/5 text-muted">{details}</span>
-              </span>
-              <span className="check-circle grid size-6 shrink-0 place-items-center rounded-full border-2">
-                <Check size={16} strokeWidth={3} aria-hidden="true" />
-              </span>
-            </label>
+            ) : (
+              <ExerciseRow
+                name={exercise.name}
+                details={exerciseDetails(exercise)}
+                checked={completed.has(exercise.id)}
+                onToggle={() => onToggle(checkIds(exercise))}
+              />
+            )}
           </li>
         ))}
       </ul>

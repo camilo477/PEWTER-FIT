@@ -3,45 +3,66 @@ import { BottomNavigation } from '../components/BottomNavigation'
 import { ExerciseSection } from '../components/ExerciseSection'
 import { TodayHeader } from '../components/TodayHeader'
 import { WorkoutSummary } from '../components/WorkoutSummary'
-import { workout } from '../data/demo'
+import { weeklyRoutine } from '../data/weeklyRoutine'
+import { checkIds } from '../exercises'
+import { useToday } from '../hooks/useToday'
 
-const total = workout.groups.reduce((sum, group) => sum + group.exercises.length, 0)
+type Sessions = Record<string, ReadonlySet<string>>
 
 export function TodayScreen() {
-  const [completed, setCompleted] = useState(() => new Set<string>())
+  const today = useToday()
+  const [manualDate, setManualDate] = useState<string | null>(null)
+  const [sessions, setSessions] = useState<Sessions>({})
+  const date = manualDate ?? today
+  // Mediodía local evita interpretar una fecha sin hora como medianoche UTC.
+  const selected = new Date(`${date}T12:00:00`)
+  const workout = weeklyRoutine.find((day) => day.weekday === selected.getDay())!
+  const completed = sessions[date] ?? new Set<string>()
+  const exercises = workout.groups.flatMap((group) => group.exercises)
+  const count = exercises.filter((exercise) =>
+    checkIds(exercise).every((id) => completed.has(id)),
+  ).length
 
-  function toggleExercise(id: string) {
-    setCompleted((current) => {
-      const next = new Set(current)
-      if (next.has(id)) {
-        next.delete(id)
-      } else {
-        next.add(id)
+  function selectDate(id: string) {
+    setManualDate(id === today ? null : id)
+  }
+
+  function toggleChecks(ids: string[]) {
+    setSessions((current) => {
+      const next = new Set(current[date])
+      const clear = ids.every((id) => next.has(id))
+      for (const id of ids) {
+        if (clear) next.delete(id)
+        else next.add(id)
       }
-      return next
+      return { ...current, [date]: next }
     })
   }
 
   return (
     <>
       <main id="hoy" className="page-width">
-        <TodayHeader />
-        <WorkoutSummary workout={workout} completed={completed.size} total={total} />
-        <div className="mt-6 space-y-6">
-          {workout.groups.map((group) => (
-            <ExerciseSection
-              key={group.id}
-              group={group}
-              completed={completed}
-              onToggle={toggleExercise}
-            />
-          ))}
-        </div>
-        <p role="status" className="min-h-13 py-4 text-center text-sm font-medium text-accent">
-          {completed.size === total && 'Entrenamiento completado'}
-        </p>
+        <TodayHeader today={today} selected={selected} onSelect={selectDate} />
+        <WorkoutSummary workout={workout} completed={count} total={exercises.length} />
+        {!workout.isRest && (
+          <div key={date} className="mt-6">
+            <div className="space-y-6">
+              {workout.groups.map((group) => (
+                <ExerciseSection
+                  key={group.id}
+                  group={group}
+                  completed={completed}
+                  onToggle={toggleChecks}
+                />
+              ))}
+            </div>
+            <p role="status" className="min-h-13 py-4 text-center text-sm font-medium text-accent">
+              {count === exercises.length && 'Entrenamiento completado'}
+            </p>
+          </div>
+        )}
       </main>
-      <BottomNavigation />
+      <BottomNavigation onToday={() => setManualDate(null)} />
     </>
   )
 }
