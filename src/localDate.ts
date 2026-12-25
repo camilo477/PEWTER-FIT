@@ -10,6 +10,10 @@ export function localDate(id: string) {
   return new Date(`${id}T12:00:00`)
 }
 
+export function isMeasurementDate(date: string) {
+  return /^\d{4}-\d{2}-\d{2}$/.test(date) && dateId(localDate(date)) === date && date <= dateId(new Date())
+}
+
 export function addDays(date: Date, days: number) {
   const result = new Date(date)
   result.setDate(result.getDate() + days)

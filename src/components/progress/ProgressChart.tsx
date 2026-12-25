@@ -16,6 +16,7 @@ interface ChartProps {
   data: ChartPoint[]
   label: string
   unit: 'kg' | 'lb' | 'reps' | 's' | 'km' | 'min/km' | 'cm'
+  inverted?: boolean
   selectedId?: string
   onSelect?: (id?: string) => void
 }
@@ -30,7 +31,7 @@ function scale(values: number[], whole: boolean) {
   return [bottom, bottom + step, bottom + step * 2] as [number, number, number]
 }
 
-export function ProgressChart({ data, label, unit, selectedId, onSelect }: ChartProps) {
+export function ProgressChart({ data, label, unit, inverted, selectedId, onSelect }: ChartProps) {
   const ref = useRef<HTMLDivElement>(null)
   const [width, setWidth] = useState(320)
   const [selected, setSelected] = useState<string>()
@@ -45,7 +46,7 @@ export function ProgressChart({ data, label, unit, selectedId, onSelect }: Chart
   const pace = unit === 'min/km'
   const labels = scale(rows.map((row) => row.value), unit === 'reps' || pace)
   // Los ritmos más rápidos y las distancias restantes más cortas se muestran arriba.
-  if (pace || unit === 'cm') labels.reverse()
+  if (pace || inverted) labels.reverse()
   const axis = labels.map((value) => pace ? formatPace(value) : `${axisValue.format(value)} ${unit}`)
   const left = Math.max(...axis.map((text) => text.length)) * 7 + 12
   const right = width - 8

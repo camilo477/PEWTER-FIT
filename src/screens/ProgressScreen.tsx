@@ -1,4 +1,5 @@
 import { useCallback, useState } from 'react'
+import { BodyProgress, type BodySelection } from '../components/progress/BodyProgress'
 import { CardioProgress, type CardioSelection } from '../components/progress/CardioProgress'
 import { PeriodPicker, periodStart, ReadError, type Period } from '../components/progress/ProgressControls'
 import { ExercisePicker } from '../components/progress/ExercisePicker'
@@ -14,6 +15,7 @@ const sections = [
   { id: 'strength', label: 'Fuerza' },
   { id: 'cardio', label: 'Cardio' },
   { id: 'flexibility', label: 'Flexibilidad' },
+  { id: 'body', label: 'Cuerpo' },
 ] as const
 
 export interface ProgressSelection {
@@ -21,6 +23,7 @@ export interface ProgressSelection {
   strength: StrengthSelection
   cardio: CardioSelection
   flexibilityMonths: Period
+  body: BodySelection
 }
 
 interface StrengthSelection {
@@ -119,10 +122,10 @@ export function ProgressScreen({ today, selection, onSelect, onOpen }: ProgressP
   return (
     <>
       <h1 className="text-2xl font-bold tracking-[-0.045em]">Progreso</h1>
-      <div role="group" aria-label="Tipo de progreso" className="mt-3 mb-4 flex flex-wrap gap-x-6 border-b border-divider">
+      <div role="group" aria-label="Tipo de progreso" className="mt-3 mb-4 flex flex-wrap justify-between gap-x-2 border-b border-divider sm:justify-start sm:gap-x-6">
         {sections.map(({ id, label }) => (
           <button key={id} id={id} type="button" aria-pressed={section === id}
-            className="min-h-11 border-b-2 border-transparent text-lg font-semibold tracking-tight text-muted aria-pressed:border-accent aria-pressed:text-primary"
+            className="min-h-11 border-b-2 border-transparent text-base min-[390px]:text-lg font-semibold tracking-tight text-muted aria-pressed:border-accent aria-pressed:text-primary"
             onClick={() => onSelect({ ...selection, section: id })}>
             {label}
           </button>
@@ -140,6 +143,10 @@ export function ProgressScreen({ today, selection, onSelect, onOpen }: ProgressP
         {section === 'flexibility' && (
           <FlexibilityProgress today={today} months={selection.flexibilityMonths}
             onPeriod={(flexibilityMonths) => onSelect({ ...selection, flexibilityMonths })} />
+        )}
+        {section === 'body' && (
+          <BodyProgress today={today} selection={selection.body}
+            onSelect={(body) => onSelect({ ...selection, body })} />
         )}
       </section>
     </>

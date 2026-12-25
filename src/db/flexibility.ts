@@ -1,4 +1,4 @@
-import { dateId, localDate } from '../localDate'
+import { isMeasurementDate } from '../localDate'
 import { db, flexibilityMeasurements } from './database'
 
 export interface FlexibilityMeasurement {
@@ -14,7 +14,7 @@ const changed = 'La medición cambió. Vuelve a abrirla desde el historial.'
 
 export async function saveMeasurement(measurement: FlexibilityMeasurement, previous?: FlexibilityMeasurement) {
   const { date, distanceCm } = measurement
-  if (!/^\d{4}-\d{2}-\d{2}$/.test(date) || dateId(localDate(date)) !== date || date > dateId(new Date())) {
+  if (!isMeasurementDate(date)) {
     return 'Elige una fecha válida hasta hoy.'
   }
   if (!Number.isFinite(distanceCm) || distanceCm < 0) return 'Escribe una distancia de cero o más centímetros.'

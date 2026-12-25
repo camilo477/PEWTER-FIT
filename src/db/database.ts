@@ -1,4 +1,5 @@
 import Dexie from 'dexie'
+import type { BodyMeasurement } from './body'
 import type { FlexibilityMeasurement } from './flexibility'
 import type { CardioRecord } from '../cardio'
 import type { ExercisePerformance, WeightSettings } from '../types/performance'
@@ -26,7 +27,10 @@ db.version(5).stores({
 db.version(6).stores({ sessions: 'date, stopwatch.status' })
 db.version(7).stores({ cardioRecords: 'id, date, [exerciseId+date], [activityType+date]' })
 db.version(8).stores({ flexibilityMeasurements: 'date' })
+db.version(9).stores({ bodyMeasurements: 'date', bodySettings: '' })
 
+export const bodyMeasurements = db.table<BodyMeasurement, string>('bodyMeasurements')
+export const bodySettings = db.table<number, 'heightCm'>('bodySettings')
 export const flexibilityMeasurements = db.table<FlexibilityMeasurement, string>('flexibilityMeasurements')
 export const cardioRecords = db.table<CardioRecord, string>('cardioRecords')
 export const timerPreferences = db.table<TimerPreferences, 'global'>('timerPreferences')

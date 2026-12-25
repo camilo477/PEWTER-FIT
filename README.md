@@ -83,6 +83,24 @@ una sola vez. El periodo inicial de tres meses filtra la gráfica y el
 historial. Con dos o más mediciones en el periodo, toca un punto para
 consultarlo. Las distancias menores aparecen más arriba.
 
+## Evolución corporal
+
+En **Progreso → Cuerpo**, usa **Añadir altura** para guardar tu altura en
+centímetros. Puedes tocarla para modificarla cuando quieras.
+
+Pulsa **Registrar medición** para anotar el peso en kg, el perímetro de
+cintura en cm o ambos. La fecha inicial es hoy. Puedes elegir un día anterior
+y usar coma o punto decimal. Si completas una fecha en dos momentos del
+día, deja vacío el campo que ya registraste para conservarlo.
+
+El resumen muestra la última fecha y el cambio respecto a la medición
+anterior y la primera de cada métrica. Elige **Peso** o **Cintura** para
+ver su evolución. La gráfica aparece a partir de dos mediciones y omite
+los días sin ese dato. Toca un punto para consultar la fecha y el valor.
+El periodo inicial de tres meses filtra la gráfica y el historial.
+El menú de tres puntos permite editar o eliminar una medición. Para quitar
+solo un valor, bórralo al editar y confirma la eliminación.
+
 ## Progreso de fuerza
 
 En **Hoy**, abre el ejercicio, escribe el peso y las repeticiones o segundos
@@ -289,9 +307,11 @@ elimina esa copia del navegador y el archivo original sigue en tu dispositivo.
 
 ## Guardado local
 
-La versión 8 de `PewterFitDB` añade la tabla `flexibilityMeasurements` con
-fecha local única y distancia restante en centímetros. Conserva las tablas
-y los datos anteriores.
+La versión 9 de `PewterFitDB` añade `bodyMeasurements` para el peso y la
+cintura, con un único registro por fecha local, y `bodySettings` para
+la altura. Conserva las tablas y los datos anteriores, incluidas las
+mediciones de flexibilidad en `flexibilityMeasurements`. Las mediciones
+se guardan en el dispositivo y son independientes de los entrenamientos.
 
 Pewter Fit guarda en IndexedDB mediante Dexie.js las sesiones, las versiones
 semanales, los resultados por fecha y ejercicio, las preferencias de carga,
