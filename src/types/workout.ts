@@ -50,8 +50,9 @@ export interface WorkoutSession {
   date: string
   workoutId: string
   workoutSnapshot: Workout
+  // Solo marcas manuales. La finalización por series se calcula al leer la fecha.
   completedIds: string[]
-  // Solo al recuperar expresamente la rutina habitual sin marcas.
+  // Solo al recuperar expresamente la rutina habitual sin progreso.
   followsTemplate?: true
   createdAt: string
   updatedAt: string

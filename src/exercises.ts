@@ -2,15 +2,17 @@ import type { Exercise, Workout } from './types/workout'
 
 const numberFormat = new Intl.NumberFormat('es-ES', { maximumSignificantDigits: 16 })
 
-function quantity(min: number, max: number | undefined, singular: string, plural: string) {
+function range(min: number, max?: number) {
   const value = numberFormat.format(min)
-  if (max !== undefined && max !== min) {
-    return `${value}–${numberFormat.format(max)} ${plural}`
-  }
-  return `${value} ${min === 1 ? singular : plural}`
+  return max !== undefined && max !== min ? `${value}–${numberFormat.format(max)}` : value
 }
 
-export function exerciseDetails(exercise: Exercise) {
+function quantity(min: number, max: number | undefined, singular: string, plural: string) {
+  const value = range(min, max)
+  return `${value} ${value === '1' ? singular : plural}`
+}
+
+export function exerciseDetails(exercise: Exercise, compact = false) {
   if ('checkOnly' in exercise) return ''
   if ('distanceKm' in exercise) {
     return `${numberFormat.format(exercise.distanceKm)} km`
@@ -19,10 +21,16 @@ export function exerciseDetails(exercise: Exercise) {
     return quantity(exercise.minutes, exercise.maxMinutes, 'minuto', 'minutos')
   }
 
+  const per = exercise.per === 'side' ? ' por lado' : exercise.per === 'leg' ? ' por pierna' : ''
+  if (compact) {
+    const short = 'seconds' in exercise
+      ? `${range(exercise.seconds, exercise.maxSeconds)} s`
+      : range(exercise.minReps, exercise.maxReps)
+    return `${exercise.sets} × ${short}${per}`
+  }
   const target = 'seconds' in exercise
     ? quantity(exercise.seconds, exercise.maxSeconds, 'segundo', 'segundos')
     : quantity(exercise.minReps, exercise.maxReps, 'repetición', 'repeticiones')
-  const per = exercise.per === 'side' ? ' por lado' : exercise.per === 'leg' ? ' por pierna' : ''
   return `${exercise.sets} ${exercise.sets === 1 ? 'serie' : 'series'} × ${target}${per}`
 }
 

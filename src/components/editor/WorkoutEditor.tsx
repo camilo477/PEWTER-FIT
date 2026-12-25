@@ -5,6 +5,7 @@ import { categories } from '../../editor/exerciseForm'
 import { applyExercise, draftError, editableValues, removeExercise, replaceGroup, restDay } from '../../editor/workoutDraft'
 import { workoutDetails } from '../../exercises'
 import { addDays, dateId, formatDate, localDate } from '../../localDate'
+import type { ExercisePerformance, ProgressLoss } from '../../types/performance'
 import type { Category, Exercise, ExerciseGroup, WeeklyPlan, Workout } from '../../types/workout'
 import { EditorGroup } from './EditorGroup'
 import { ExerciseForm } from './ExerciseForm'
@@ -20,18 +21,19 @@ type EditorDialog =
   | { type: 'options' }
   | { type: 'restore'; source: RestoreSource }
   | { type: 'info' | 'copy' | 'rest' }
-  | { type: 'loss'; scope: SaveScope; lost: string[] }
+  | { type: 'loss'; scope: SaveScope; lost: ProgressLoss }
 
 interface WorkoutEditorProps {
   date: string
   workout: Workout
   completed: ReadonlySet<string>
+  records: ExercisePerformance[]
   plan?: WeeklyPlan
   retryRead: () => void
   onClose: () => void
 }
 
-export function WorkoutEditor({ date, workout, completed, plan, retryRead, onClose }: WorkoutEditorProps) {
+export function WorkoutEditor({ date, workout, completed, records, plan, retryRead, onClose }: WorkoutEditorProps) {
   const selected = localDate(date)
   const [draft, setDraft] = useState(() => structuredClone(workout))
   const [copyVideoFrom, setCopyVideoFrom] = useState<string>()
@@ -42,6 +44,7 @@ export function WorkoutEditor({ date, workout, completed, plan, retryRead, onClo
   const { groups } = draft
   const details = workoutDetails(draft)
   const dirty = recovering || editableValues(draft) !== editableValues(workout)
+  const hasProgress = completed.size > 0 || records.length > 0
   const missing = !draft.isRest && categories.find((id) => !groups.some((group) => group.id === id))
   const error = draftError(draft)
   const cancelAction = workout.isRest && !dirty ? onClose : closeDialog
@@ -93,7 +96,7 @@ export function WorkoutEditor({ date, workout, completed, plan, retryRead, onClo
     }
   }
 
-  async function save(scope: SaveScope, confirmedLoss?: string[]) {
+  async function save(scope: SaveScope, confirmedLoss?: ProgressLoss) {
     if (saving || error || !plan) return
     setSaving(true)
     setSaveFailed(false)
@@ -192,7 +195,7 @@ export function WorkoutEditor({ date, workout, completed, plan, retryRead, onClo
           selected={selected}
           nextEffectiveFrom={plan.nextEffectiveFrom}
           recovering={recovering}
-          restWithProgress={draft.isRest && completed.size > 0}
+          restWithProgress={draft.isRest && hasProgress}
           saving={saving}
           onSave={save}
           onClose={closeDialog}
@@ -209,6 +212,7 @@ export function WorkoutEditor({ date, workout, completed, plan, retryRead, onClo
           destination={date}
           workout={workout}
           completed={completed}
+          records={records}
           replacing={dirty || !draft.isRest}
           onCopy={replaceDraft}
           onClose={cancelAction}
@@ -223,28 +227,34 @@ export function WorkoutEditor({ date, workout, completed, plan, retryRead, onClo
         >
           <p className="text-sm text-muted">Esta fecha quedará sin ejercicios programados.</p>
           {dirty && <p className="text-sm">Se reemplazarán los cambios pendientes del borrador.</p>}
-          {completed.size > 0 && (
+          {hasProgress && (
             <p className="text-sm">
-              Guardar el descanso en esta fecha eliminará sus marcas de ejercicios completados.{' '}
+              Guardar el descanso en esta fecha eliminará las marcas y los datos de series de esta sesión.{' '}
               {plan?.nextEffectiveFrom === dateId(addDays(selected, 7))
                 ? 'La próxima semana ya tiene un cambio programado.'
-                : 'Para conservarlas, elige «Desde la próxima semana» al guardar.'}
+                : 'Para conservar el progreso, elige «Desde la próxima semana» al guardar.'}
             </p>
           )}
         </Confirmation>
       )}
       {dialog?.type === 'loss' && (
         <Confirmation
-          title="¿Guardar y quitar marcas?"
-          confirm="Guardar y quitar marcas"
+          title="¿Guardar y quitar progreso?"
+          confirm="Guardar y quitar progreso"
           busy={saving}
           onClose={closeDialog}
           onConfirm={() => save(dialog.scope, dialog.lost)}
         >
-          <p className="text-sm">
-            Al guardar se {dialog.lost.length === 1 ? 'eliminará 1 marca' : `eliminarán ${dialog.lost.length} marcas`}
-            {' '}del {formatDate(selected).toLowerCase()}. Las demás fechas conservarán su progreso.
-          </p>
+          <div className="space-y-2 text-sm">
+            <p>Se perderán los siguientes datos del {formatDate(selected).toLowerCase()}.</p>
+            {dialog.lost.checks.length > 0 && (
+              <p>{dialog.lost.checks.length === 1 ? '1 marca' : `${dialog.lost.checks.length} marcas`} de ejercicio.</p>
+            )}
+            {dialog.lost.sets.length > 0 && (
+              <p>{dialog.lost.sets.length === 1 ? '1 serie' : `${dialog.lost.sets.length} series`} con sus valores registrados.</p>
+            )}
+            <p className="text-muted">Las demás fechas conservarán su progreso.</p>
+          </div>
         </Confirmation>
       )}
       {dialog?.type === 'restore' && plan && (

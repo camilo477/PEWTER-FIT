@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { BottomNavigation } from '../components/BottomNavigation'
-import { ExerciseSection } from '../components/ExerciseSection'
+import { ExerciseList } from '../components/ExerciseSection'
 import { TodayHeader } from '../components/TodayHeader'
 import { WorkoutSummary } from '../components/WorkoutSummary'
 import { WorkoutEditor } from '../components/editor/WorkoutEditor'
@@ -16,7 +16,7 @@ export function TodayScreen() {
   const [editing, setEditing] = useState<{ date: string; workout: Workout }>()
   const date = editing?.date ?? manualDate ?? today
   const selected = localDate(date)
-  const { workout, plan, completed, toggleChecks, readFailed, retryRead, failedDate, blocked, retrySave } =
+  const { workout, plan, completed, records, recordSet, toggleChecks, readFailed, retryRead, failedDate, blocked, retrySave } =
     useWorkoutSession(date)
   const exercises = workout?.groups.flatMap((group) => group.exercises) ?? []
   const count = exercises.filter((exercise) =>
@@ -33,6 +33,7 @@ export function TodayScreen() {
         date={editing.date}
         workout={editing.workout}
         completed={completed}
+        records={records}
         plan={plan}
         retryRead={retryRead}
         onClose={() => {
@@ -67,14 +68,14 @@ export function TodayScreen() {
         {workout && !workout.isRest && exercises.length > 0 && (
           <div key={date} className="mt-6">
             <fieldset className="min-w-0 space-y-6" disabled={blocked}>
-              {workout.groups.map((group) => (
-                <ExerciseSection
-                  key={group.id}
-                  group={group}
-                  completed={completed}
-                  onToggle={toggleChecks}
-                />
-              ))}
+              <ExerciseList
+                date={date}
+                groups={workout.groups}
+                records={records}
+                completed={completed}
+                onToggle={toggleChecks}
+                onRecord={recordSet}
+              />
             </fieldset>
             <p role="status" className="min-h-13 py-4 text-center text-sm font-medium text-accent">
               {count === exercises.length && 'Entrenamiento completado'}

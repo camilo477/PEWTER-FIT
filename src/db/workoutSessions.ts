@@ -2,25 +2,31 @@ import Dexie, { liveQuery } from 'dexie'
 import { weeklyRoutine } from '../data/weeklyRoutine'
 import { checkIds, reconcileProgress } from '../exercises'
 import { addDays, dateId, localDate } from '../localDate'
+import { allDone, canTrack, kindOf, reconcileSets } from '../performance'
+import type { ExercisePerformance, ProgressLoss, SetAction, SetExercise } from '../types/performance'
 import type { WeeklyPlan, Workout, WorkoutSession } from '../types/workout'
-import { db, sessions, templateVersions, videoAssociations } from './database'
+import { db, performances, sessions, templateVersions, videoAssociations, weightPreferences } from './database'
+import { applySetAction } from './performances'
 import { readWeeklyPlan, saveTemplateVersion } from './workoutTemplates'
 
 export type SessionResult =
-  | { date: string; status: 'ready'; workout: Workout; completedIds: string[]; plan: WeeklyPlan }
+  | { date: string; status: 'ready'; workout: Workout; completedIds: string[]; plan: WeeklyPlan; records: ExercisePerformance[] }
   | { date: string; status: 'error' }
 
-function followsTemplate(session: WorkoutSession) {
-  return session.followsTemplate && !session.completedIds.length
+function followsTemplate(session: WorkoutSession, hasRecords: boolean) {
+  return session.followsTemplate && !session.completedIds.length && !hasRecords
 }
 
 async function readDay(date: string) {
   const weekday = localDate(date).getDay()
   const original = weeklyRoutine.find((day) => day.weekday === weekday)!
-  const [session, plan] = await Promise.all([sessions.get(date), readWeeklyPlan(date, original)])
-  const pinned = session && !followsTemplate(session) ? session : undefined
+  const [session, plan, records] = await Promise.all([
+    sessions.get(date), readWeeklyPlan(date, original), performances.where('date').equals(date).toArray(),
+  ])
+  const pinned = session && !followsTemplate(session, records.length > 0) ? session : undefined
   return {
     plan,
+    records,
     workout: pinned?.workoutSnapshot ?? plan.usual,
     completedIds: pinned?.completedIds ?? [],
   }
@@ -33,7 +39,7 @@ export interface CopySource {
 }
 
 export function readCopyWeek(monday: Date, destination: string) {
-  return db.transaction('r', sessions, templateVersions, videoAssociations, async () => {
+  return db.transaction('r', [sessions, templateVersions, videoAssociations, performances], async () => {
     const dates = Array.from({ length: 7 }, (_, index) => dateId(addDays(monday, index)))
     const choices = await Promise.all(dates.filter((date) => date !== destination).map(async (date) => {
       const { workout } = await readDay(date)
@@ -55,7 +61,7 @@ export function observeSession(date: string, receive: (result: SessionResult) =>
   const subscription = liveQuery(async (): Promise<SessionResult> => {
     try {
       if (!db.isOpen()) await db.open()
-      const day = await db.transaction('r', sessions, templateVersions, () => readDay(date))
+      const day = await db.transaction('r', sessions, templateVersions, performances, () => readDay(date))
       return { date, status: 'ready', ...day }
     } catch {
       return failure
@@ -65,34 +71,55 @@ export function observeSession(date: string, receive: (result: SessionResult) =>
   return () => subscription.unsubscribe()
 }
 
-export interface CheckChange {
-  date: string
-  workout: Workout
-  ids: string[]
+export type ProgressChange = { date: string; workout: Workout } & (
+  | { ids: string[] }
+  | { exercise: SetExercise; action: SetAction }
+)
+
+async function toggleSessionChecks(date: string, ids: string[], completed: Set<string>, now: string) {
+  const record = ids.length === 1 ? await performances.get([date, ids[0]!]) : undefined
+  if (record && allDone(record)) {
+    // Desmarcar una finalización automática conserva los valores para corregirlos.
+    for (const set of record.sets) set.completed = false
+    await performances.put({ ...record, updatedAt: now })
+    completed.delete(record.exerciseId)
+    return
+  }
+  const clear = ids.every((id) => completed.has(id))
+  for (const id of ids) {
+    if (clear) completed.delete(id)
+    else completed.add(id)
+  }
 }
 
-export async function toggleSessionChecks({ date, workout, ids }: CheckChange) {
-  if (workout.isRest || ids.length === 0) return
+export async function saveProgress(change: ProgressChange) {
+  const { date, workout } = change
+  if (workout.isRest) return
   if (!db.isOpen()) await db.open()
-
-  // Cada cambio parte de la última escritura confirmada, incluso entre pestañas.
-  await db.transaction('rw', sessions, async () => {
+  await db.transaction('rw', sessions, performances, weightPreferences, async () => {
     const session = await sessions.get(date)
-    // Una sustitución en otra pestaña puede haber retirado el ejercicio.
-    if (session && !followsTemplate(session)) {
-      const available = new Set(session.workoutSnapshot.groups.flatMap((group) => group.exercises.flatMap(checkIds)))
-      if (ids.some((id) => !available.has(id))) return
-    }
+    const hasRecords = session?.followsTemplate && await performances.where('date').equals(date).first()
+    const pinned = session && !followsTemplate(session, !!hasRecords)
+    const snapshot = pinned ? session.workoutSnapshot : workout
+    const exercises = snapshot.groups.flatMap((group) => group.exercises)
     const completed = new Set(session?.completedIds)
-    const clear = ids.every((id) => completed.has(id))
-    for (const id of ids) {
-      if (clear) completed.delete(id)
-      else completed.add(id)
+    const now = new Date().toISOString()
+    if ('ids' in change) {
+      const available = new Set(exercises.flatMap(checkIds))
+      if (!change.ids.length || change.ids.some((id) => !available.has(id))) return
+      await toggleSessionChecks(date, change.ids, completed, now)
+    } else {
+      // Otra pestaña puede haber sustituido el ejercicio mientras se editaba.
+      const exercise = exercises.find((item) => item.id === change.exercise.id)
+      if (!exercise || !canTrack(exercise) || kindOf(exercise) !== kindOf(change.exercise) ||
+        exercise.per !== change.exercise.per) return
+      const result = await applySetAction(date, exercise, change.action, now)
+      if (!result) return
+      if (result.clearManual) completed.delete(exercise.id)
     }
 
-    const now = new Date().toISOString()
     const progress = { completedIds: [...completed], updatedAt: now }
-    if (session && !followsTemplate(session)) {
+    if (pinned) {
       await sessions.update(date, progress)
     } else {
       // La primera marca vuelve a fijar la rutina visible para esta fecha.
@@ -110,7 +137,7 @@ export async function toggleSessionChecks({ date, workout, ids }: CheckChange) {
 export type SaveScope = 'date' | 'weekly' | 'follow' | 'nextWeek'
 
 interface SaveOptions {
-  confirmedLoss?: string[]
+  confirmedLoss?: ProgressLoss
   copyVideoFrom?: string
 }
 
@@ -124,7 +151,7 @@ export async function saveWorkoutSession(
   }
 
   if (!db.isOpen()) await db.open()
-  return db.transaction('rw', sessions, templateVersions, videoAssociations, async () => {
+  return db.transaction('rw', [sessions, templateVersions, videoAssociations, performances], async () => {
     const now = new Date().toISOString()
     if (scope === 'nextWeek') {
       const next = dateId(addDays(selected, 7))
@@ -145,18 +172,25 @@ export async function saveWorkoutSession(
       const match = exercises.find((exercise) => exercise.id === old.id)
       if (match) match.rounds = old.rounds
     }
-    const { retained, lost } = reconcileProgress(
+    const { retained, lost: checks } = reconcileProgress(
       current?.workoutSnapshot ?? workout, new Set(current?.completedIds), snapshot,
     )
-    // Ninguna escritura hasta confirmar las marcas que se perderían, incluso entre pestañas.
-    if (lost.some((id) => !options.confirmedLoss?.includes(id))) return { lost }
+    const records = await performances.where('date').equals(date).toArray()
+    const { removed, resized, lost: sets } = reconcileSets(records, snapshot)
+    // No escribir hasta confirmar la pérdida de marcas y resultados, incluso entre pestañas.
+    if (checks.some((id) => !options.confirmedLoss?.checks.includes(id)) ||
+        sets.some((key) => !options.confirmedLoss?.sets.includes(key))) {
+      return { lost: { checks, sets } }
+    }
 
+    for (const record of removed) await performances.delete([date, record.exerciseId])
+    for (const record of resized) await performances.put({ ...record, updatedAt: now })
     await sessions.put({
       date,
       workoutId: snapshot.id,
       workoutSnapshot: snapshot,
       completedIds: retained,
-      ...(scope === 'follow' && !current?.completedIds.length && { followsTemplate: true }),
+      ...(scope === 'follow' && !current?.completedIds.length && !records.length && { followsTemplate: true }),
       createdAt: current?.createdAt ?? now,
       updatedAt: now,
     })

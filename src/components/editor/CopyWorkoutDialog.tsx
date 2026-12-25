@@ -4,6 +4,8 @@ import { readCopyWeek, type CopySource } from '../../db/workoutSessions'
 import { copyWorkout } from '../../editor/workoutDraft'
 import { reconcileProgress, withoutRounds } from '../../exercises'
 import { addDays, formatDate, localDate } from '../../localDate'
+import { reconcileSets } from '../../performance'
+import type { ExercisePerformance } from '../../types/performance'
 import type { Workout } from '../../types/workout'
 import { Dialog } from '../Dialog'
 
@@ -11,6 +13,7 @@ interface CopyWorkoutDialogProps {
   destination: string
   workout: Workout
   completed: ReadonlySet<string>
+  records: ExercisePerformance[]
   replacing: boolean
   onCopy: (draft: Workout, videoFrom?: string) => void
   onClose: () => void
@@ -23,7 +26,7 @@ function startOfWeek(date: Date) {
 }
 
 export function CopyWorkoutDialog({
-  destination, workout, completed, replacing, onCopy, onClose,
+  destination, workout, completed, records, replacing, onCopy, onClose,
 }: CopyWorkoutDialogProps) {
   const [monday, setMonday] = useState(() => startOfWeek(localDate(destination)))
   const [exact, setExact] = useState('')
@@ -71,9 +74,9 @@ export function CopyWorkoutDialog({
           </label>
         )}
         {replacing && <p className="text-sm">La copia reemplazará el contenido del borrador.</p>}
-        {lost.length > 0 && (
+        {(lost.length > 0 || reconcileSets(records, origin).lost.length > 0) && (
           <p className="text-sm text-accent">
-            Al guardar se quitarán las marcas de esta fecha que no sean compatibles con la copia.
+            Al guardar se quitarán las marcas y series de esta fecha que no sean compatibles con la copia.
           </p>
         )}
         <div className="flex gap-3">

@@ -112,7 +112,7 @@ export function SaveScopeDialog({
           icon: CalendarDays,
           title: 'Solo esta fecha',
           description: 'Los demás entrenamientos se mantendrán iguales.',
-          note: recovering ? 'Si no hay marcas, esta fecha volverá a seguir la rutina semanal.' : undefined,
+          note: recovering ? 'Si no hay marcas ni series registradas, esta fecha volverá a seguir la rutina semanal.' : undefined,
           onClick: () => onSave(recovering ? 'follow' : 'date'),
         },
         {
