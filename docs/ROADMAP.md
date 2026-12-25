@@ -7,7 +7,7 @@ los entrenamientos históricos tal como se realizaron.
 - [x] 01. Base del proyecto y diseño de Hoy.
 - [x] 02. Rutina semanal completa y navegación entre días.
 - [x] 03. Checklist persistente y almacenamiento local.
-- [x] 03B. Vídeos opcionales y una sola marca de flexibilidad en todas las fechas.
+- [x] 03B. Vídeos opcionales de YouTube o del dispositivo y una sola marca de flexibilidad en todas las fechas.
 - [ ] 04. Editor de rutinas y ejercicios.
 - [ ] 05. Registro de pesos, series y temporizadores.
 - [ ] 06. Calendario e historial.

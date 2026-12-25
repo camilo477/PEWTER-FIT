@@ -30,6 +30,18 @@ export function parseYouTubeLink(input: string): YouTubeVideo | null {
   return { type: 'youtube', youtubeId: id, portrait: path.startsWith('/shorts/') }
 }
 
+// Algunos selectores no informan el tipo. La vista previa aún debe decodificar el vídeo.
+export function withVideoType(file: File) {
+  if (file.type && file.type !== 'application/octet-stream') return file
+  const extension = file.name.match(/\.(mp4|webm)$/i)?.[1]
+  if (!extension) return file
+
+  return new File([file], file.name, {
+    type: `video/${extension.toLowerCase()}`,
+    lastModified: file.lastModified,
+  })
+}
+
 export function fileSize(bytes: number) {
   const unit = bytes >= 1e9 ? 'GB' : bytes >= 1e6 ? 'MB' : 'kB'
   const size = bytes / (unit === 'GB' ? 1e9 : unit === 'MB' ? 1e6 : 1e3)

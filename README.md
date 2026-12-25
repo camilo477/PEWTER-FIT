@@ -20,8 +20,9 @@ Calendario y Progreso siguen deshabilitados.
 
 Abre los tres puntos junto al nombre de un ejercicio o entrenamiento y elige
 **Añadir vídeo**. Pega un enlace de YouTube o selecciona un vídeo compatible
-del dispositivo, como MP4 o WebM. Puedes revisar la vista previa antes de
-guardar. El botón de reproducción abre el vídeo sin modificar el progreso.
+del dispositivo, como MP4 o WebM. Para los archivos locales, **Guardar** se
+activa cuando el navegador puede mostrar la vista previa. El botón de
+reproducción abre el vídeo sin modificar el progreso.
 Usa el mismo menú para cambiarlo o quitarlo.
 
 Los vídeos se comparten entre fechas del mismo ejercicio o entrenamiento.
@@ -44,8 +45,8 @@ Consultar una fecha no crea una sesión.
 El progreso se conserva al cerrar el navegador o reiniciar el equipo mientras
 mantengas los datos del sitio en el mismo perfil. Borrar esos datos elimina
 las sesiones, los enlaces y los vídeos locales. Si falla el guardado del
-progreso, pulsa **Reintentar** antes de cerrar la
-página. No hay sincronización en la nube.
+progreso, pulsa **Reintentar** antes de cerrar la página. No hay sincronización
+en la nube.
 
 ## Tecnologías
 

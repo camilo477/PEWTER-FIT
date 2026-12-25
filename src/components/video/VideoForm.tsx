@@ -1,7 +1,7 @@
 import { FileVideo, Play } from 'lucide-react'
 import { useEffect, useId, useState } from 'react'
 import type { YouTubeVideo } from '../../types/video'
-import { fileSize, parseYouTubeLink, storageWarning } from '../../video'
+import { fileSize, parseYouTubeLink, storageWarning, withVideoType } from '../../video'
 import { LocalPlayer, YouTubePlayer } from './VideoPlayer'
 
 interface VideoFormProps {
@@ -30,7 +30,8 @@ export function VideoForm({ name, busy, onSave, onCancel }: VideoFormProps) {
     return () => { active = false }
   }, [file])
 
-  function selectFile(next?: File) {
+  function selectFile(selected?: File) {
+    const next = selected && withVideoType(selected)
     setValid(false)
     setWarning(undefined)
     setCompatible(!!next && next.size > 0 && next.type.startsWith('video/') &&
@@ -68,7 +69,7 @@ export function VideoForm({ name, busy, onSave, onCancel }: VideoFormProps) {
               id={fileInput}
               className="peer sr-only"
               type="file"
-              accept="video/mp4,video/webm,video/*"
+              accept=".mp4,.webm,video/*"
               onChange={(event) => selectFile(event.target.files?.[0])}
             />
             <label
