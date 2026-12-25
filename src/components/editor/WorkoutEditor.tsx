@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, type Ref } from 'react'
 import { Ellipsis, Pencil, Plus } from 'lucide-react'
 import { saveWorkoutSession, type SaveScope } from '../../db/workoutSessions'
 import { categories } from '../../editor/exerciseForm'
@@ -24,6 +24,7 @@ type EditorDialog =
   | { type: 'loss'; scope: SaveScope; lost: ProgressLoss }
 
 interface WorkoutEditorProps {
+  cancelRef: Ref<HTMLButtonElement>
   date: string
   workout: Workout
   completed: ReadonlySet<string>
@@ -34,7 +35,7 @@ interface WorkoutEditorProps {
   onClose: () => void
 }
 
-export function WorkoutEditor({ date, workout, completed, records, hasStopwatch, plan, retryRead, onClose }: WorkoutEditorProps) {
+export function WorkoutEditor({ date, workout, completed, records, hasStopwatch, plan, retryRead, onClose, cancelRef }: WorkoutEditorProps) {
   const selected = localDate(date)
   const [draft, setDraft] = useState(() => structuredClone(workout))
   const [copyVideoFrom, setCopyVideoFrom] = useState<string>()
@@ -175,6 +176,7 @@ export function WorkoutEditor({ date, workout, completed, records, hasStopwatch,
       <footer className="bottom-nav fixed inset-x-0 bottom-0 border-t border-divider">
         <div className="page-width flex min-h-(--nav-height) items-center gap-3">
           <button
+            ref={cancelRef}
             className="action-cancel"
             disabled={saving}
             onClick={() => dirty ? setDialog({ type: 'discard' }) : onClose()}

@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pewter Fit</string>
+    <string name="title_activity_main">Pewter Fit</string>
+    <string name="package_name">lat.camiska.pewterfit</string>
+    <string name="custom_url_scheme">lat.camiska.pewterfit</string>
+</resources>

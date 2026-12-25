@@ -1,6 +1,7 @@
 # Pewter Fit
 
-Aplicación personal de entrenamiento de fuerza, cardio y movilidad. La rutina
+Aplicación personal de entrenamiento de fuerza, cardio y movilidad para
+web y Android. Ambas versiones comparten el mismo frontend React. La rutina
 se repite cada semana de forma indefinida, con descanso el sábado y el domingo.
 
 ## Uso
@@ -253,9 +254,11 @@ alojada localmente mediante Fontsource.
 
 ## Requisitos
 
-Node.js 20.19 o superior de la rama 20, o Node.js 22.12 en adelante, y npm.
+Node.js 22.12 o superior y npm. Se usaron Node 22.20.0 y npm 10.9.3.
+Si usas NVM, ejecuta `nvm use` desde la raíz para seleccionar la rama
+indicada en `.nvmrc`.
 
-## Instalación y ejecución local
+## Instalación y ejecución web local
 
 Desde la raíz del proyecto, instala las dependencias y arranca Vite.
 
@@ -269,7 +272,7 @@ por lo que `localhost` u otro puerto tendrían un almacenamiento distinto.
 Si el servidor del proyecto ya está activo, utiliza esa misma dirección.
 Si el puerto está ocupado, Vite informa del conflicto y no cambia de puerto.
 
-## Compilación
+## Compilación web
 
 ```bash
 npm run build
@@ -277,5 +280,57 @@ npm run build
 
 El comando comprueba los tipos y genera los archivos de la aplicación en
 `dist/`.
+
+## Android
+
+La APK incluye los archivos de `dist/` y los ejecuta en el WebView del
+teléfono. Puedes entrenar sin conexión y con el computador apagado.
+YouTube requiere internet. La reproducción de archivos locales depende de
+los formatos que admita el dispositivo. Los avisos de temporizadores pueden
+retrasarse si Android suspende la aplicación.
+
+### Entorno de compilación
+
+- [Capacitor 8](https://capacitorjs.com/docs/v8/updating/8-0) con Core,
+  CLI y Android 8.7.2. El plugin App 8.1.3 gestiona el gesto Atrás.
+- JDK 21 (Temurin 21.0.13.1 en esta compilación), Gradle Wrapper 8.14.3
+  y Android Gradle Plugin 8.13.0. Usa `JAVA_HOME` para elegir el JDK.
+- Android SDK Platform 36, Build Tools 35.0.0 y Platform Tools 37.0.3.
+  El script usa `ANDROID_HOME`, `ANDROID_SDK_ROOT` o `$HOME/Android/Sdk`.
+  El proyecto compila para API 36 con mínimo API 24. Mantén Android
+  System WebView actualizado.
+- Android Studio Otter 2025.2.1 o posterior para abrir el proyecto en
+  el IDE. La compilación desde la terminal utiliza el SDK y el JDK.
+
+### Generar e instalar
+
+Después de `npm ci`, ejecuta desde la raíz en Ubuntu el comando que necesites.
+La primera compilación requiere internet para descargar las dependencias.
+
+| Comando | Resultado |
+| --- | --- |
+| `npm run android:sync` | Compila la web y sincroniza los recursos y plugins con Capacitor. |
+| `npm run android:apk` | Sincroniza, ejecuta `assembleDebug` y copia la APK en `releases/PewterFit-debug.apk`. |
+| `npm run android:open` | Abre el proyecto en Android Studio. Si el ejecutable está fuera del PATH, puedes indicar su ruta con `CAPACITOR_ANDROID_STUDIO_PATH`. |
+| `npm run android:install` | Genera la APK y la instala o actualiza con `adb install -r` en el dispositivo autorizado. |
+
+Gradle conserva el original en `android/app/build/outputs/apk/debug/app-debug.apk`.
+Para instalar manualmente, copia la APK de `releases/` al teléfono y ábrela
+allí. Para usar adb, habilita la depuración USB y autoriza el computador.
+Si hay varios dispositivos, consulta `adb devices` y usa
+`npm run android:install -- SERIAL` con el identificador elegido.
+
+### Actualizaciones y datos
+
+Para actualizar, instala la nueva APK sobre la anterior con el mismo
+identificador `lat.camiska.pewterfit` y la misma firma. Conserva en privado
+la clave debug, normalmente en `~/.android/debug.keystore`. Si la firma
+no coincide, recupera la clave original antes de volver a compilar.
+Desinstalar o borrar los datos puede eliminar el historial y los vídeos.
+
+El WebView utiliza IndexedDB en el origen interno estable `https://localhost`.
+Capacitor sirve los recursos dentro de la aplicación. La web del computador
+y Android mantienen bases de datos independientes, sin sincronización.
+Los datos y vídeos personales quedan fuera del APK.
 
 Consulta las [fases del proyecto](docs/ROADMAP.md).

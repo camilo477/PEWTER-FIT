@@ -1,7 +1,8 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BottomNavigation, destinations, type Destination } from './components/BottomNavigation'
 import { WorkoutEditor } from './components/editor/WorkoutEditor'
 import { TimerBar } from './components/timers/TimerBar'
+import { useAndroidBack } from './hooks/useAndroidBack'
 import { useToday } from './hooks/useToday'
 import { useWorkoutSession } from './hooks/useWorkoutSession'
 import { CalendarScreen } from './screens/CalendarScreen'
@@ -13,6 +14,8 @@ export function App() {
   const today = useToday()
   const [manualDate, setManualDate] = useState<string | null>(null)
   const [screen, setScreen] = useState<Destination>('today')
+  const returnTo = useRef<Destination>('today')
+  const cancelEditor = useRef<HTMLButtonElement>(null)
   const [calendarDate, setCalendarDate] = useState<string>()
   const [strength, setStrength] = useState<StrengthSelection>({ months: 3 })
   const [editing, setEditing] = useState<{ date: string; workout: Workout }>()
@@ -30,6 +33,7 @@ export function App() {
   }
 
   function openWorkout(id: string) {
+    if (!editing) returnTo.current = screen
     selectDate(id)
     setEditing(undefined)
     setScreen('today')
@@ -37,15 +41,25 @@ export function App() {
   }
 
   function navigate(destination: Destination) {
-    if (destination === 'today') return openWorkout(today)
+    returnTo.current = 'today'
+    if (destination === 'today') selectDate(today)
     setScreen(destination)
     window.scrollTo(0, 0)
   }
+
+  useAndroidBack(() => {
+    if (editing) cancelEditor.current?.click()
+    else if (screen === 'today' && returnTo.current !== 'today') navigate(returnTo.current)
+    else if (screen !== 'today' || date !== today) navigate('today')
+    else return false
+    return true
+  })
 
   return (
     <>
       {editing ? (
         <WorkoutEditor
+          cancelRef={cancelEditor}
           date={editing.date}
           workout={editing.workout}
           completed={session.completed}

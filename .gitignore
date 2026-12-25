@@ -87,3 +87,27 @@ backup/
 *.sqlite3-*
 *.sql
 *.dump
+
+# Android, identidad de firma y artefactos locales
+/releases/
+*.apk
+*.aab
+*.apks
+*.jks
+*.keystore
+local.properties
+key.properties
+signing.properties
+google-services.json
+.gradle/
+.android/
+.kotlin/
+.cxx/
+.externalNativeBuild/
+*.iml
+*.hprof
+/android/captures/
+/android/app/src/main/assets/public/
+/android/app/src/main/assets/capacitor.*.json
+/android/capacitor-cordova-android-plugins/
+/android/app/src/main/res/xml/config.xml

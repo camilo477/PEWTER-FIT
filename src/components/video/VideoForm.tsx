@@ -69,7 +69,7 @@ export function VideoForm({ name, busy, onSave, onCancel }: VideoFormProps) {
               id={fileInput}
               className="peer sr-only"
               type="file"
-              accept=".mp4,.webm,video/*"
+              accept="video/*,.mp4,.webm"
               onChange={(event) => selectFile(event.target.files?.[0])}
             />
             <label

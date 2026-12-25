@@ -18,12 +18,13 @@ la plantilla semanal.
 - [x] 05B.2. Cronómetro general y resumen del entrenamiento.
 - [x] 06. Calendario mensual e historial de entrenamientos.
 - [x] 07A. Evolución de fuerza y pesos levantados.
-- [ ] 07B.1. Registro de cardio y seguimiento GPS.
-- [ ] 07B.2. Historial y evolución de cardio.
+- [x] 07B.1. Integración Android mediante Capacitor y APK.
+- [ ] 07B.2. GPS nativo y seguimiento en segundo plano.
+- [ ] 07B.3. Historial y evolución de cardio.
 - [ ] 07C. Seguimiento de flexibilidad.
 - [ ] 07D. Altura, peso corporal y cintura.
-- [ ] 08. PWA, funcionamiento offline y copias de seguridad.
-- [ ] 09. Pulido general y revisión de experiencia de usuario.
+- [ ] 08. PWA, funcionamiento offline web y respaldos.
+- [ ] 09. Pulido final.
 
 En la fase 08, las copias de seguridad deberán incluir los archivos de vídeo,
 preferiblemente mediante una exportación opcional separada de las rutinas,

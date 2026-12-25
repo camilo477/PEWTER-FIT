@@ -284,7 +284,7 @@
   .app-dialog {
     width: min(100%, 28rem);
     max-width: 100%;
-    max-height: 92dvh;
+    max-height: min(92dvh, calc(100dvh - env(safe-area-inset-top)));
     margin: auto auto 0;
     border-radius: 1.25rem 1.25rem 0 0;
     color: var(--color-primary);
@@ -298,6 +298,8 @@
 
   .app-dialog > div {
     padding: 1.25rem;
+    padding-left: max(1.25rem, env(safe-area-inset-left));
+    padding-right: max(1.25rem, env(safe-area-inset-right));
     padding-bottom: calc(1.25rem + env(safe-area-inset-bottom));
   }
 

@@ -1,5 +1,6 @@
 import { X } from 'lucide-react'
 import { useEffect, useId, useRef, type ReactNode } from 'react'
+import { trackDialog } from '../hooks/useAndroidBack'
 
 interface DialogProps {
   title: string
@@ -18,7 +19,11 @@ export function Dialog({ title, subtitle, busy, player, hideCloseButton, onClose
   useEffect(() => {
     const dialog = ref.current!
     dialog.showModal()
-    return () => dialog.close()
+    const untrack = trackDialog(dialog)
+    return () => {
+      untrack()
+      dialog.close()
+    }
   }, [])
 
   return (
