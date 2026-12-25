@@ -14,6 +14,7 @@ export function useWorkoutSession(date: string) {
   const [attempt, setAttempt] = useState(0)
   const pending = useRef<ProgressChange[]>([])
   const writing = useRef(false)
+  const [savingProgress, setSavingProgress] = useState(false)
   const [failedDate, setFailedDate] = useState<string>()
   const [unavailableTimer, setUnavailableTimer] = useState<string>()
 
@@ -41,6 +42,7 @@ export function useWorkoutSession(date: string) {
   async function flush() {
     if (writing.current) return
     writing.current = true
+    setSavingProgress(true)
     setFailedDate(undefined)
     try {
       while (pending.current[0]) {
@@ -53,6 +55,7 @@ export function useWorkoutSession(date: string) {
       setFailedDate(pending.current[0]?.date)
     } finally {
       writing.current = false
+      setSavingProgress(false)
     }
   }
 
@@ -77,6 +80,9 @@ export function useWorkoutSession(date: string) {
   return {
     workout,
     plan,
+    stopwatch: ready ? current.stopwatch : undefined,
+    activeDate: ready ? current.activeDate : undefined,
+    savingProgress,
     completed,
     records,
     confirmTime,

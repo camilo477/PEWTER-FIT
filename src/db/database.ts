@@ -21,6 +21,7 @@ db.version(5).stores({
   exerciseRests: '',
   timers: '',
 })
+db.version(6).stores({ sessions: 'date, stopwatch.status' })
 
 export const timerPreferences = db.table<TimerPreferences, 'global'>('timerPreferences')
 export const exerciseRests = db.table<number, string>('exerciseRests')

@@ -13,6 +13,7 @@ interface Selection {
   play: boolean
   duration?: DurationOption
   onEditWorkout?: () => void
+  onResumeWorkout?: () => void
 }
 
 interface VideoContextValue {
@@ -50,9 +51,9 @@ export function VideoProvider({ children }: { children: ReactNode }) {
   )
 }
 
-type ActionProps = Pick<Selection, 'target' | 'name' | 'onEditWorkout' | 'duration'>
+type ActionProps = Pick<Selection, 'target' | 'name' | 'onEditWorkout' | 'onResumeWorkout' | 'duration'>
 
-export function VideoActions({ target, name, onEditWorkout, duration }: ActionProps) {
+export function VideoActions({ target, name, onEditWorkout, onResumeWorkout, duration }: ActionProps) {
   const { links, open } = useContext(VideoContext)!
   const video = links?.get(target)
 
@@ -75,7 +76,7 @@ export function VideoActions({ target, name, onEditWorkout, duration }: ActionPr
         aria-haspopup="dialog"
         disabled={!links}
         className="icon-button text-muted"
-        onClick={() => open({ target, name, video, play: false, onEditWorkout, duration })}
+        onClick={() => open({ target, name, video, play: false, onEditWorkout, onResumeWorkout, duration })}
       >
         <Ellipsis size={18} aria-hidden="true" />
       </button>

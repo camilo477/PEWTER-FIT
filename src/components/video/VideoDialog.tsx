@@ -1,4 +1,4 @@
-import { Pencil, Play, Plus, RefreshCw, Timer, Trash2 } from 'lucide-react'
+import { Pencil, Play, Plus, RefreshCw, Timer, TimerReset, Trash2 } from 'lucide-react'
 import { useState } from 'react'
 import { setVideo } from '../../db/videos'
 import type { VideoAssociation, VideoTarget, YouTubeVideo } from '../../types/video'
@@ -15,12 +15,15 @@ interface VideoDialogProps {
   play: boolean
   duration?: DurationOption
   onEditWorkout?: () => void
+  onResumeWorkout?: () => void
   onClose: () => void
 }
 
 type Mode = 'menu' | 'play' | 'edit' | 'remove' | 'timer'
 
-export function VideoDialog({ target, name, video, play, duration, onEditWorkout, onClose }: VideoDialogProps) {
+export function VideoDialog({
+  target, name, video, play, duration, onEditWorkout, onResumeWorkout, onClose,
+}: VideoDialogProps) {
   const [mode, setMode] = useState<Mode>(play ? 'play' : 'menu')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
@@ -57,6 +60,14 @@ export function VideoDialog({ target, name, video, play, duration, onEditWorkout
           {duration && (
             <button className="video-option" onClick={() => setMode('timer')}>
               <Timer size={18} aria-hidden="true" /> Iniciar temporizador
+            </button>
+          )}
+          {onResumeWorkout && (
+            <button className="video-option" onClick={() => {
+              onClose()
+              onResumeWorkout()
+            }}>
+              <TimerReset size={18} aria-hidden="true" /> Reanudar entrenamiento
             </button>
           )}
           {onEditWorkout && (

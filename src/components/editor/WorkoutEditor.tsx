@@ -28,12 +28,13 @@ interface WorkoutEditorProps {
   workout: Workout
   completed: ReadonlySet<string>
   records: ExercisePerformance[]
+  hasStopwatch: boolean
   plan?: WeeklyPlan
   retryRead: () => void
   onClose: () => void
 }
 
-export function WorkoutEditor({ date, workout, completed, records, plan, retryRead, onClose }: WorkoutEditorProps) {
+export function WorkoutEditor({ date, workout, completed, records, hasStopwatch, plan, retryRead, onClose }: WorkoutEditorProps) {
   const selected = localDate(date)
   const [draft, setDraft] = useState(() => structuredClone(workout))
   const [copyVideoFrom, setCopyVideoFrom] = useState<string>()
@@ -44,7 +45,7 @@ export function WorkoutEditor({ date, workout, completed, records, plan, retryRe
   const { groups } = draft
   const details = workoutDetails(draft)
   const dirty = recovering || editableValues(draft) !== editableValues(workout)
-  const hasProgress = completed.size > 0 || records.length > 0
+  const hasProgress = completed.size > 0 || records.length > 0 || hasStopwatch
   const missing = !draft.isRest && categories.find((id) => !groups.some((group) => group.id === id))
   const error = draftError(draft)
   const cancelAction = workout.isRest && !dirty ? onClose : closeDialog
@@ -229,7 +230,9 @@ export function WorkoutEditor({ date, workout, completed, records, plan, retryRe
           {dirty && <p className="text-sm">Se reemplazarán los cambios pendientes del borrador.</p>}
           {hasProgress && (
             <p className="text-sm">
-              Guardar el descanso en esta fecha eliminará las marcas y los datos de series de esta sesión.{' '}
+              {hasStopwatch
+                ? 'Guardar el descanso eliminará el tiempo, las marcas y las series de esta fecha.'
+                : 'Guardar el descanso eliminará las marcas y las series de esta fecha.'}{' '}
               {plan?.nextEffectiveFrom === dateId(addDays(selected, 7))
                 ? 'La próxima semana ya tiene un cambio programado.'
                 : 'Para conservar el progreso, elige «Desde la próxima semana» al guardar.'}
@@ -253,6 +256,7 @@ export function WorkoutEditor({ date, workout, completed, records, plan, retryRe
             {dialog.lost.sets.length > 0 && (
               <p>{dialog.lost.sets.length === 1 ? '1 serie' : `${dialog.lost.sets.length} series`} con sus valores registrados.</p>
             )}
+            {dialog.lost.stopwatch && <p>El tiempo del cronómetro de este entrenamiento.</p>}
             <p className="text-muted">Las demás fechas conservarán su progreso.</p>
           </div>
         </Confirmation>

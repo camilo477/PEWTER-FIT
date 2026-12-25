@@ -3,6 +3,7 @@ import { weeklyRoutine } from '../data/weeklyRoutine'
 import { checkIds, reconcileProgress } from '../exercises'
 import { addDays, dateId, localDate } from '../localDate'
 import { allDone, canTrack, kindOf, reconcileSets } from '../performance'
+import { nextStopwatch, type StopwatchAction } from '../stopwatch'
 import type { ExercisePerformance, ProgressLoss, SetAction, SetExercise } from '../types/performance'
 import type { SetTimer } from '../types/timer'
 import type { WeeklyPlan, Workout, WorkoutSession } from '../types/workout'
@@ -15,11 +16,19 @@ import { onSetCompleted } from './timers'
 import { readWeeklyPlan, saveTemplateVersion } from './workoutTemplates'
 
 export type SessionResult =
-  | { date: string; status: 'ready'; workout: Workout; completedIds: string[]; plan: WeeklyPlan; records: ExercisePerformance[] }
+  | {
+    date: string; status: 'ready'; workout: Workout; completedIds: string[]; plan: WeeklyPlan
+    records: ExercisePerformance[]; stopwatch?: WorkoutSession['stopwatch']; activeDate?: string
+  }
   | { date: string; status: 'error' }
 
 function followsTemplate(session: WorkoutSession, hasRecords: boolean) {
-  return session.followsTemplate && !session.completedIds.length && !hasRecords
+  return session.followsTemplate && !session.stopwatch && !session.completedIds.length && !hasRecords
+}
+
+async function activeStopwatchDate() {
+  const [date] = await sessions.where('stopwatch.status').anyOf('running', 'paused').limit(1).primaryKeys()
+  return date
 }
 
 async function readDay(date: string) {
@@ -34,6 +43,7 @@ async function readDay(date: string) {
     records,
     workout: pinned?.workoutSnapshot ?? plan.usual,
     completedIds: pinned?.completedIds ?? [],
+    stopwatch: pinned?.stopwatch,
   }
 }
 
@@ -66,14 +76,46 @@ export function observeSession(date: string, receive: (result: SessionResult) =>
   const subscription = liveQuery(async (): Promise<SessionResult> => {
     try {
       if (!db.isOpen()) await db.open()
-      const day = await db.transaction('r', sessions, templateVersions, performances, () => readDay(date))
-      return { date, status: 'ready', ...day }
+      const [day, activeDate] = await db.transaction('r', sessions, templateVersions, performances,
+        () => Promise.all([readDay(date), activeStopwatchDate()]))
+      return { date, status: 'ready', ...day, activeDate }
     } catch {
       return failure
     }
   }).subscribe({ next: receive, error: () => receive(failure) })
 
   return () => subscription.unsubscribe()
+}
+
+export function saveStopwatch(date: string, action: StopwatchAction) {
+  const now = Date.now()
+  const updatedAt = new Date(now).toISOString()
+  return db.transaction('rw', [sessions, templateVersions, performances, timers], async () => {
+    // La comprobación y la escritura se serializan también entre pestañas.
+    if (action === 'start' || action === 'reopen') {
+      if (date !== dateId(new Date(now)) || await activeStopwatchDate()) return false
+    }
+    const session = await sessions.get(date)
+    const stopwatch = nextStopwatch(session?.stopwatch, action, now)
+    if (!stopwatch) return false
+
+    if (action === 'start' && (!session || session.followsTemplate)) {
+      const { workout, completedIds } = await readDay(date)
+      if (workout.isRest) return false
+      await sessions.put({
+        date, workoutId: workout.id, workoutSnapshot: workout, completedIds, stopwatch,
+        createdAt: session?.createdAt ?? updatedAt, updatedAt,
+      })
+    } else {
+      if (!session || session.workoutSnapshot.isRest) return false
+      await sessions.update(date, { stopwatch, updatedAt })
+    }
+    if (action === 'finish') {
+      const timer = await timers.get('active')
+      if (timer?.date === date && timer.kind === 'rest') await timers.delete('active')
+    }
+    return true
+  })
 }
 
 export type ProgressChange = { date: string } & (
@@ -200,10 +242,12 @@ export async function saveWorkoutSession(
     )
     const records = await performances.where('date').equals(date).toArray()
     const { removed, resized, lost: sets } = reconcileSets(records, snapshot)
-    // No escribir hasta confirmar la pérdida de marcas y resultados, incluso entre pestañas.
+    // El tiempo pertenece a la fecha y se conserva en cualquier edición del entrenamiento.
+    const lostTime = snapshot.isRest && current?.stopwatch ? JSON.stringify(current.stopwatch) : undefined
     if (checks.some((id) => !options.confirmedLoss?.checks.includes(id)) ||
-        sets.some((key) => !options.confirmedLoss?.sets.includes(key))) {
-      return { lost: { checks, sets } }
+        sets.some((key) => !options.confirmedLoss?.sets.includes(key)) ||
+        (lostTime && lostTime !== options.confirmedLoss?.stopwatch)) {
+      return { lost: { checks, sets, stopwatch: lostTime } }
     }
 
     for (const record of removed) await performances.delete([date, record.exerciseId])
@@ -213,7 +257,9 @@ export async function saveWorkoutSession(
       workoutId: snapshot.id,
       workoutSnapshot: snapshot,
       completedIds: retained,
-      ...(scope === 'follow' && !current?.completedIds.length && !records.length && { followsTemplate: true }),
+      ...(!snapshot.isRest && current?.stopwatch && { stopwatch: current.stopwatch }),
+      ...(scope === 'follow' && !current?.stopwatch && !current?.completedIds.length && !records.length &&
+        { followsTemplate: true }),
       createdAt: current?.createdAt ?? now,
       updatedAt: now,
     })

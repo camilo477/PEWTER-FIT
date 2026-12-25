@@ -15,7 +15,7 @@ la plantilla semanal.
 - [x] 04C. Personalización de entrenamientos completos, copias entre fechas y días de descanso.
 - [x] 05A. Registro opcional de pesos, repeticiones y segundos por serie con sugerencias de la sesión anterior.
 - [x] 05B.1. Descansos automáticos y temporizadores de ejercicios.
-- [ ] 05B.2. Cronómetro general y resumen del entrenamiento.
+- [x] 05B.2. Cronómetro general y resumen del entrenamiento.
 - [ ] 06. Calendario e historial.
 - [ ] 07. Progreso físico y estadísticas.
 - [ ] 08. PWA, funcionamiento offline y copias de seguridad.

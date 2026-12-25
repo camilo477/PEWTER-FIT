@@ -19,12 +19,13 @@ export function TodayScreen() {
   const selected = localDate(date)
   const {
     workout, plan, completed, records, recordSet, toggleChecks, readFailed, retryRead,
-    failedDate, blocked, retrySave, confirmTime, unavailableTimer,
+    failedDate, blocked, retrySave, confirmTime, unavailableTimer, stopwatch, activeDate, savingProgress,
   } = useWorkoutSession(date)
   const exercises = workout?.groups.flatMap((group) => group.exercises) ?? []
   const count = exercises.filter((exercise) =>
     checkIds(exercise).every((id) => completed.has(id)),
   ).length
+  const completedSets = records.reduce((sum, record) => sum + record.sets.filter((set) => set.completed).length, 0)
 
   function selectDate(id: string) {
     setManualDate(id === today ? null : id)
@@ -36,6 +37,7 @@ export function TodayScreen() {
       workout={editing.workout}
       completed={completed}
       records={records}
+      hasStopwatch={!!stopwatch}
       plan={plan}
       retryRead={retryRead}
       onClose={() => {
@@ -58,9 +60,17 @@ export function TodayScreen() {
         )}
         {workout && (
           <WorkoutSummary
+            key={`summary-${date}`}
             workout={workout}
             completed={count}
             total={exercises.length}
+            completedSets={completedSets}
+            date={date}
+            today={today}
+            activeDate={activeDate}
+            stopwatch={stopwatch}
+            savingProgress={savingProgress || blocked}
+            onSelect={selectDate}
             onEdit={blocked ? undefined : () => setEditing({ date, workout })}
           />
         )}

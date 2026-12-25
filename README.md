@@ -18,6 +18,28 @@ y la marca indica si se completó toda la rutina.
 
 Calendario y Progreso siguen deshabilitados.
 
+## Cronómetro del entrenamiento
+
+En un día con ejercicios, **Iniciar entrenamiento** aparece bajo el progreso
+de hoy. Es opcional y puedes pulsarlo aunque ya hayas marcado ejercicios.
+Los descansos entre series cuentan para la duración. **Pausar** y **Reanudar**
+permiten excluir las pausas manuales.
+
+El cronómetro conserva su fecha al cambiar de día y continúa al cerrar el
+navegador. Si lo dejaste en pausa, seguirá pausado. Desde otra fecha, pulsa
+**Volver al entrenamiento** para regresar a la sesión activa.
+
+Puedes **Finalizar** con ejercicios pendientes. Al confirmar, termina el
+descanso de esa sesión. Si hay una serie cronometrada por confirmar, puedes
+registrarla al cerrar el resumen.
+
+**Ver resumen** muestra la duración, los ejercicios marcados y las series
+confirmadas. Si solo usaste marcas rápidas, las series figuran como
+**Sin registrar**. Corregir los resultados actualiza el resumen y conserva
+la duración. Para seguir entrenando el mismo día, abre los tres puntos del
+entrenamiento y elige **Reanudar entrenamiento**. El tiempo entre el cierre
+y la reanudación queda fuera del total.
+
 ## Registrar series
 
 Toca un ejercicio con flecha para anotar repeticiones o segundos. Solo se
@@ -106,7 +128,7 @@ Ponle un nombre y agrega al menos un ejercicio antes de guardar.
 
 Para descansar un día de entrenamiento, selecciona **Convertir en descanso**
 en el editor. Revisa el borrador y elige el alcance al guardar. Si ya tienes
-marcas o series, **Desde la próxima semana** conserva la sesión actual y su progreso.
+marcas, series o tiempo registrado, **Desde la próxima semana** conserva la sesión actual y su progreso.
 Si ya hay una versión programada para esa misma semana, se respeta.
 
 ### Copiar un entrenamiento
@@ -115,8 +137,8 @@ En el menú del descanso o del editor, elige **Copiar entrenamiento de otro
 día**. Busca la fecha de origen por semana o con **Ir a fecha**. Revisa la
 vista previa y pulsa **Usar copia**. Puedes ajustar la copia antes de guardar.
 
-La copia conserva los ejercicios y sus vídeos. Las marcas y los resultados
-se quedan en su fecha. Puedes conservar también el vídeo general. Su referencia
+La copia conserva los ejercicios y sus vídeos. Las marcas, los resultados
+y la duración se quedan en su fecha. Puedes conservar también el vídeo general. Su referencia
 se guarda al confirmar los cambios y comparte el archivo local sin duplicarlo.
 
 ### Recuperar una rutina
@@ -127,7 +149,7 @@ de guardar.
 - **Recuperar rutina habitual** carga la plantilla semanal vigente en esa
   fecha. Para deshacer una excepción, elige **Solo esta fecha** después de
   recuperarla. Si no hay progreso, la fecha volverá a seguir la plantilla
-  hasta la primera marca o registro de serie.
+  hasta la primera marca, el registro de una serie o el inicio del cronómetro.
 - **Restaurar rutina original** recupera el entrenamiento completo o el
   descanso predeterminado del día. Puedes guardarlo para una fecha o como
   una nueva versión semanal.
@@ -157,9 +179,10 @@ Pewter Fit guarda en IndexedDB mediante Dexie.js las sesiones, las versiones
 semanales, los resultados por fecha y ejercicio, las preferencias de carga,
 descanso y avisos y el temporizador activo. La cuenta se guarda al cambiar
 de estado y queda fuera de las plantillas y copias de rutina.
-Abrir el registro no crea una sesión. La primera marca o el
-primer valor introducido fija la rutina de esa fecha. Desmarcar todos los
-ejercicios conserva la sesión.
+Abrir el registro no crea una sesión. La rutina de una fecha queda fijada al
+iniciar el cronómetro, marcar un ejercicio o introducir el primer valor.
+El cronómetro se guarda con la sesión al iniciar, pausar, reanudar y finalizar.
+Desmarcar todos los ejercicios conserva la sesión.
 
 Al consultar una fecha, su sesión propia tiene prioridad. En su ausencia se
 usa la última versión vigente para ese día de la semana o, si aún no hay

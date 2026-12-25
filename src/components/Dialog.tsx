@@ -6,11 +6,12 @@ interface DialogProps {
   subtitle?: string
   busy?: boolean
   player?: boolean
+  hideCloseButton?: boolean
   onClose: () => void
   children: ReactNode
 }
 
-export function Dialog({ title, subtitle, busy, player, onClose, children }: DialogProps) {
+export function Dialog({ title, subtitle, busy, player, hideCloseButton, onClose, children }: DialogProps) {
   const ref = useRef<HTMLDialogElement>(null)
   const titleId = useId()
 
@@ -40,15 +41,17 @@ export function Dialog({ title, subtitle, busy, player, onClose, children }: Dia
             <h2 id={titleId} className="text-lg font-semibold tracking-tight">{title}</h2>
             {subtitle && <p className="mt-1 text-sm text-muted">{subtitle}</p>}
           </div>
-          <button
-            type="button"
-            aria-label="Cerrar"
-            disabled={busy}
-            className="icon-button -mt-2 -mr-2 text-muted"
-            onClick={onClose}
-          >
-            <X size={20} aria-hidden="true" />
-          </button>
+          {!hideCloseButton && (
+            <button
+              type="button"
+              aria-label="Cerrar"
+              disabled={busy}
+              className="icon-button -mt-2 -mr-2 text-muted"
+              onClick={onClose}
+            >
+              <X size={20} aria-hidden="true" />
+            </button>
+          )}
         </header>
         {children}
       </div>

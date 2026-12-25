@@ -40,4 +40,5 @@ export type SetAction =
 export interface ProgressLoss {
   checks: string[]
   sets: string[]
+  stopwatch?: string
 }

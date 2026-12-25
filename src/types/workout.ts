@@ -46,12 +46,23 @@ export interface Workout extends NamedItem {
   isRest: boolean
 }
 
+export type WorkoutStopwatch = {
+  startedAt: number
+  // Tiempo acumulado de los tramos ya cerrados, sin pausas.
+  elapsedMs: number
+} & (
+  | { status: 'running'; resumedAt: number }
+  | { status: 'paused'; pausedAt: number }
+  | { status: 'finished'; finishedAt: number }
+)
+
 export interface WorkoutSession {
   date: string
   workoutId: string
   workoutSnapshot: Workout
   // Solo marcas manuales. La finalización por series se calcula al leer la fecha.
   completedIds: string[]
+  stopwatch?: WorkoutStopwatch
   // Solo al recuperar expresamente la rutina habitual sin progreso.
   followsTemplate?: true
   createdAt: string

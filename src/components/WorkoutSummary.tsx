@@ -1,19 +1,59 @@
-import { Ellipsis } from 'lucide-react'
+import { Clock3, Ellipsis, Pause, Play, Timer } from 'lucide-react'
+import { useState } from 'react'
+import { saveStopwatch } from '../db/workoutSessions'
 import { workoutDetails } from '../exercises'
-import type { Workout } from '../types/workout'
+import { localDate } from '../localDate'
+import { formatDuration, type StopwatchAction } from '../stopwatch'
+import type { Workout, WorkoutStopwatch } from '../types/workout'
+import { ElapsedTime, FinishWorkoutDialog, SessionSummary } from './WorkoutTime'
 import { VideoActions } from './video/VideoActions'
 
 interface WorkoutSummaryProps {
   workout: Workout
   completed: number
   total: number
+  completedSets: number
+  date: string
+  today: string
+  activeDate?: string
+  stopwatch?: WorkoutStopwatch
+  savingProgress: boolean
+  onSelect: (date: string) => void
   onEdit?: () => void
 }
 
-export function WorkoutSummary({ workout, completed, total, onEdit }: WorkoutSummaryProps) {
+export function WorkoutSummary({
+  workout, completed, total, completedSets, date, today, activeDate, stopwatch, savingProgress, onSelect, onEdit,
+}: WorkoutSummaryProps) {
+  const [dialog, setDialog] = useState<'finish' | 'summary'>()
+  const [saving, setSaving] = useState(false)
+  const [error, setError] = useState('')
   const unit = total === 1 ? 'ejercicio' : 'ejercicios'
   const hasProgress = !workout.isRest && total > 0
   const details = workoutDetails(workout)
+  const canStart = hasProgress && date === today && !activeDate
+  const paused = stopwatch?.status === 'paused'
+  const finished = stopwatch?.status === 'finished'
+  const close = () => setDialog(undefined)
+
+  async function change(action: StopwatchAction) {
+    if (saving) return
+    setSaving(true)
+    setError('')
+    try {
+      const saved = await saveStopwatch(date, action)
+      if (!saved) {
+        close()
+        setError('El estado del entrenamiento ha cambiado. Revisa la sesión.')
+      } else if (action === 'finish') {
+        setDialog('summary')
+      }
+    } catch {
+      setError('No se pudo guardar el cambio del cronómetro. Inténtalo de nuevo.')
+    } finally {
+      setSaving(false)
+    }
+  }
 
   return (
     <div className="mt-5">
@@ -32,7 +72,8 @@ export function WorkoutSummary({ workout, completed, total, onEdit }: WorkoutSum
               <Ellipsis size={18} aria-hidden="true" />
             </button>
           ) : (
-            <VideoActions target={`workout:${workout.id}`} name={workout.name} onEditWorkout={onEdit} />
+            <VideoActions target={`workout:${workout.id}`} name={workout.name} onEditWorkout={onEdit}
+              onResumeWorkout={canStart && finished ? () => change('reopen') : undefined} />
           )}
         </div>
       </div>
@@ -58,6 +99,53 @@ export function WorkoutSummary({ workout, completed, total, onEdit }: WorkoutSum
             style={{ width: `${(completed / total) * 100}%` }}
           />
         </div>
+      )}
+      {activeDate && activeDate !== date && (
+        <button className="mt-1 flex min-h-11 items-center gap-2 text-sm font-medium text-accent"
+          onClick={() => onSelect(activeDate)}>
+          <Timer size={16} aria-hidden="true" />
+          Volver al entrenamiento · {localDate(activeDate).toLocaleDateString('es-ES', { day: 'numeric', month: 'short' })}
+        </button>
+      )}
+      {canStart && !stopwatch && (
+        <button className="mt-1 -mb-3 flex min-h-11 items-center gap-2 text-sm font-medium text-accent"
+          disabled={saving} onClick={() => change('start')}>
+          <Play size={15} aria-hidden="true" /> Iniciar entrenamiento
+        </button>
+      )}
+      {stopwatch && !finished && (
+        <div className="mt-1 -mb-3 flex min-h-11 flex-wrap items-center justify-between gap-x-3 text-sm font-medium">
+          <div className="flex flex-col">
+            <ElapsedTime watch={stopwatch} />
+            {paused && <span className="text-xs text-muted">En pausa</span>}
+          </div>
+          <button disabled={saving} className="flex min-h-11 items-center gap-1.5"
+            onClick={() => change(paused ? 'resume' : 'pause')}>
+            {paused ? <Play size={15} aria-hidden="true" /> : <Pause size={15} aria-hidden="true" />}
+            {paused ? 'Reanudar' : 'Pausar'}
+          </button>
+          <button disabled={saving || savingProgress} aria-haspopup="dialog"
+            className="min-h-11 text-accent disabled:opacity-50" onClick={() => setDialog('finish')}>
+            Finalizar
+          </button>
+        </div>
+      )}
+      {finished && (
+        <button className="mt-1 -mb-3 flex min-h-11 items-center gap-2 text-sm font-medium tabular-nums"
+          aria-haspopup="dialog" onClick={() => setDialog('summary')}>
+          <Clock3 size={16} className="text-muted" aria-hidden="true" />
+          {formatDuration(stopwatch.elapsedMs)}
+          <span className="ml-1 text-accent">Ver resumen</span>
+        </button>
+      )}
+      {error && dialog !== 'finish' && <p role="alert" className="mt-3 text-sm text-accent">{error}</p>}
+      {dialog === 'finish' && stopwatch && !finished && (
+        <FinishWorkoutDialog date={date} pending={total - completed} busy={saving} error={error}
+          onClose={close} onFinish={() => change('finish')} />
+      )}
+      {dialog === 'summary' && finished && (
+        <SessionSummary name={workout.name} date={date} elapsedMs={stopwatch.elapsedMs}
+          completed={completed} total={total} completedSets={completedSets} onClose={close} />
       )}
     </div>
   )
