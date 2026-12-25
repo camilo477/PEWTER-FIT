@@ -13,6 +13,10 @@
   --color-divider: #2a2b30;
   --color-track: #313238;
   --color-control: #70717b;
+  --calendar-complete: #4ade80;
+  --calendar-partial: #fbbf24;
+  --calendar-missing: #f87171;
+  --calendar-rest: #85858f;
 }
 
 @layer base {
@@ -67,6 +71,72 @@
 
   .weekday[aria-pressed="true"] {
     background: var(--color-accent-dark);
+  }
+
+  .calendar-day {
+    display: grid;
+    place-items: center;
+    min-height: clamp(2.75rem, 12.5vw, 3.375rem);
+    border-radius: 0.875rem;
+    touch-action: manipulation;
+  }
+
+  .calendar-day > span {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.25rem;
+    width: min(100%, 2.625rem);
+    height: 2.625rem;
+    border: 1px solid transparent;
+    border-radius: 0.875rem;
+    font-size: 0.9375rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+  }
+
+  .calendar-day[aria-current] > span {
+    border-color: var(--color-accent);
+    color: var(--color-accent);
+  }
+
+  .calendar-day[aria-pressed="true"] > span {
+    background: var(--color-accent-dark);
+    font-weight: 650;
+  }
+
+  .calendar-dot {
+    display: block;
+    width: 0.5rem;
+    height: 0.5rem;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+
+  .calendar-dot[data-status="complete"] {
+    background: var(--calendar-complete);
+  }
+
+  .calendar-dot[data-status="partial"] {
+    border: 1px solid var(--calendar-partial);
+  }
+
+  .calendar-dot[data-status="partial"]::before {
+    content: "";
+    display: block;
+    height: 100%;
+    width: 50%;
+    background: var(--calendar-partial);
+  }
+
+  .calendar-dot[data-status="missing"] {
+    border: 1.5px solid var(--calendar-missing);
+  }
+
+  .calendar-dot[data-status="rest"] {
+    background: var(--calendar-rest);
+    transform: scale(0.65);
   }
 
   .exercise {
@@ -191,10 +261,11 @@
     min-height: var(--nav-height);
     font-weight: 550;
     font-size: 0.75rem;
+    color: var(--color-muted);
   }
 
-  .nav-item:disabled {
-    color: var(--color-muted);
+  .nav-item[aria-current] {
+    color: var(--color-accent);
   }
 
   .icon-button {

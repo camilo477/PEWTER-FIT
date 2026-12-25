@@ -1,7 +1,24 @@
 import Dexie from 'dexie'
+import { weeklyRoutine } from '../data/weeklyRoutine'
 import { withoutRounds } from '../exercises'
 import type { WeeklyPlan, Workout } from '../types/workout'
 import { templateVersions } from './database'
+
+// Para cada día semanal basta la versión vigente al inicio y los cambios del mes.
+export async function readMonthTemplates(first: string, last: string) {
+  const plans = await Promise.all(weeklyRoutine.map(async (original) => {
+    const { weekday } = original
+    const versions = await templateVersions.where(':id')
+      .between([weekday, Dexie.minKey], [weekday, last], true, true)
+      .reverse().until((version) => version.effectiveFrom <= first, true).toArray()
+    return { original, versions }
+  }))
+
+  return (date: string, weekday: number) => {
+    const { original, versions } = plans.find((plan) => plan.original.weekday === weekday)!
+    return versions.find((version) => version.effectiveFrom <= date)?.workout ?? original
+  }
+}
 
 export async function readWeeklyPlan(date: string, original: Workout): Promise<WeeklyPlan> {
   const { weekday } = original

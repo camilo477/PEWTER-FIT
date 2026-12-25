@@ -5,11 +5,11 @@ import {
   type ProgressChange,
   type SessionResult,
 } from '../db/workoutSessions'
-import { allDone } from '../performance'
+import { workoutProgress } from '../performance'
 import type { SetAction, SetExercise } from '../types/performance'
 import type { SetTimer } from '../types/timer'
 
-export function useWorkoutSession(date: string) {
+export function useWorkoutSession(date: string, observing: boolean) {
   const [result, setResult] = useState<SessionResult>()
   const [attempt, setAttempt] = useState(0)
   const pending = useRef<ProgressChange[]>([])
@@ -18,7 +18,11 @@ export function useWorkoutSession(date: string) {
   const [failedDate, setFailedDate] = useState<string>()
   const [unavailableTimer, setUnavailableTimer] = useState<string>()
 
-  useEffect(() => observeSession(date, setResult), [date, attempt])
+  // La cola de escrituras sigue disponible mientras el calendario usa su propia consulta.
+  useEffect(() => {
+    if (observing) return observeSession(date, setResult)
+    setResult(undefined)
+  }, [date, attempt, observing])
 
   useEffect(() => {
     if (!failedDate) return
@@ -33,10 +37,8 @@ export function useWorkoutSession(date: string) {
   const plan = ready ? current.plan : undefined
   const workout = ready ? current.workout : undefined
   const records = ready ? current.records : []
-  const completed = new Set(ready ? current.completedIds : undefined)
-  for (const record of records) {
-    if (allDone(record)) completed.add(record.exerciseId)
-  }
+  const progress = ready ? workoutProgress(current.workout, current.completedIds, records) :
+    { completed: new Set<string>(), count: 0, total: 0, completedSets: 0 }
 
   // Un desenfoque seguido de un check debe escribir el valor antes de confirmar la serie.
   async function flush() {
@@ -83,7 +85,7 @@ export function useWorkoutSession(date: string) {
     stopwatch: ready ? current.stopwatch : undefined,
     activeDate: ready ? current.activeDate : undefined,
     savingProgress,
-    completed,
+    ...progress,
     records,
     confirmTime,
     unavailableTimer,

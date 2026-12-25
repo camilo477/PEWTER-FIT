@@ -31,20 +31,23 @@ async function activeStopwatchDate() {
   return date
 }
 
+export function resolveDay(usual: Workout, session: WorkoutSession | undefined, records: ExercisePerformance[]) {
+  const pinned = session && !followsTemplate(session, records.length > 0) ? session : undefined
+  return {
+    records,
+    workout: pinned?.workoutSnapshot ?? usual,
+    completedIds: pinned?.completedIds ?? [],
+    stopwatch: pinned?.stopwatch,
+  }
+}
+
 async function readDay(date: string) {
   const weekday = localDate(date).getDay()
   const original = weeklyRoutine.find((day) => day.weekday === weekday)!
   const [session, plan, records] = await Promise.all([
     sessions.get(date), readWeeklyPlan(date, original), performances.where('date').equals(date).toArray(),
   ])
-  const pinned = session && !followsTemplate(session, records.length > 0) ? session : undefined
-  return {
-    plan,
-    records,
-    workout: pinned?.workoutSnapshot ?? plan.usual,
-    completedIds: pinned?.completedIds ?? [],
-    stopwatch: pinned?.stopwatch,
-  }
+  return { plan, ...resolveDay(plan.usual, session, records) }
 }
 
 export interface CopySource {

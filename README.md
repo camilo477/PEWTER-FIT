@@ -16,7 +16,32 @@ La flexibilidad tiene una sola marca y su duración predeterminada es de
 15 minutos, o 30 los miércoles. En sesiones antiguas se conservan los datos originales
 y la marca indica si se completó toda la rutina.
 
-Calendario y Progreso siguen deshabilitados.
+La barra inferior permite ir a **Calendario** o regresar a **Hoy**. Progreso
+sigue deshabilitado.
+
+## Calendario e historial
+
+Usa las flechas para cambiar de mes. El botón **Hoy** junto al mes selecciona
+la fecha actual sin salir del calendario. El borde coral identifica el día
+actual y el fondo destaca el día seleccionado.
+
+- **Completado** indica que todos los ejercicios están marcados, ya sea
+  directamente o mediante sus series.
+- **Parcial** indica que quedan ejercicios pendientes y hay marcas, series
+  confirmadas o tiempo de entrenamiento. Finalizar el cronómetro conserva
+  el progreso real.
+- **Sin registro** aparece en entrenamientos pasados sin actividad a partir
+  del primer registro real. Editar la planificación o escribir valores de
+  series sin confirmarlas no inicia el seguimiento.
+- **Descanso** respeta la planificación de cada fecha, incluidos los cambios
+  personales. Hoy queda pendiente hasta que haya actividad. En fechas futuras
+  se muestra la planificación.
+
+Toca un día para consultar su detalle. **Ver entrenamiento** abre la misma
+pantalla donde puedes revisar y corregir marcas y series. En un descanso,
+**Ver planificación** permite abrir la fecha para editarla. Al volver a
+**Calendario** se conserva la selección y se reflejan los cambios. Consultar
+un mes o una fecha no crea sesiones ni inicia temporizadores.
 
 ## Cronómetro del entrenamiento
 

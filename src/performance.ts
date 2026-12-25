@@ -1,3 +1,4 @@
+import { checkIds } from './exercises'
 import type { ExercisePerformance, MeasurementKind, SetExercise, SetRecord, WeightMode, WeightSettings } from './types/performance'
 import type { Exercise, Workout } from './types/workout'
 
@@ -44,6 +45,18 @@ export function compatible(record: ExercisePerformance, exercise: SetExercise) {
 
 export function allDone(record: ExercisePerformance) {
   return record.sets.length > 0 && record.sets.every((set) => set.completed)
+}
+
+export function workoutProgress(workout: Workout, completedIds: string[], records: ExercisePerformance[]) {
+  const completed = new Set(completedIds)
+  let completedSets = 0
+  for (const record of records) {
+    if (allDone(record)) completed.add(record.exerciseId)
+    completedSets += record.sets.filter((set) => set.completed).length
+  }
+  const exercises = workout.groups.flatMap((group) => group.exercises)
+  const count = exercises.filter((exercise) => checkIds(exercise).every((id) => completed.has(id))).length
+  return { completed, count, total: exercises.length, completedSets }
 }
 
 export function hasValues(set: SetRecord) {

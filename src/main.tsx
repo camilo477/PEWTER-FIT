@@ -4,13 +4,13 @@ import '@fontsource-variable/inter'
 import './styles.css'
 import { TimerProvider } from './components/timers/TimerProvider'
 import { VideoProvider } from './components/video/VideoActions'
-import { TodayScreen } from './screens/TodayScreen'
+import { App } from './App'
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
     <TimerProvider>
       <VideoProvider>
-        <TodayScreen />
+        <App />
       </VideoProvider>
     </TimerProvider>
   </StrictMode>,
