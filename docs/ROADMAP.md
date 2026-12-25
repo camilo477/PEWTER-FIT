@@ -23,9 +23,7 @@ la plantilla semanal.
 - [x] 07B.3. Historial y evolución de cardio por actividad y periodo.
 - [x] 07C. Seguimiento de flexibilidad con mediciones de alcance hacia los pies.
 - [x] 07D. Evolución corporal con altura editable, peso y perímetro de cintura.
-- [ ] 08. PWA, funcionamiento offline web y respaldos.
+- [x] 08A. Exportación y restauración de datos mediante JSON local en web y Android.
+- [ ] 08B. Exportación y restauración de vídeos locales.
+- [ ] 08C. PWA y funcionamiento offline de la web.
 - [ ] 09. Pulido final.
-
-En la fase 08, las copias de seguridad deberán incluir los archivos de vídeo,
-preferiblemente mediante una exportación opcional separada de las rutinas,
-las sesiones y los enlaces.

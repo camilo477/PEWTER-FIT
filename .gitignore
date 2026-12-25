@@ -54,7 +54,7 @@ user-data/
 local-data/
 *.indexeddb.leveldb/
 *.indexeddb.blob/
-PewterFitDB*.json
+PewterFit*.json
 videos/
 *.[mM][pP]4
 *.[wW][eE][bB][mM]

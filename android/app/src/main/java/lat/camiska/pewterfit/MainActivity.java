@@ -15,6 +15,7 @@ public class MainActivity extends BridgeActivity {
         SystemBarStyle bars = SystemBarStyle.dark(Color.TRANSPARENT);
         EdgeToEdge.enable(this, bars, bars);
         registerPlugin(CardioPlugin.class);
+        registerPlugin(BackupPlugin.class);
         super.onCreate(savedInstanceState);
         if (bridge == null) return;
 

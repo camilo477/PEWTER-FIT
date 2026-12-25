@@ -1,4 +1,4 @@
-import { ChevronLeft, ChevronRight } from 'lucide-react'
+import { ChevronLeft, ChevronRight, Settings } from 'lucide-react'
 import { addDays, dateId, formatDate } from '../localDate'
 
 const labels = ['Lun', 'Mar', 'Mié', 'Jue', 'Vie', 'Sáb', 'Dom']
@@ -7,9 +7,10 @@ interface TodayHeaderProps {
   today: string
   selected: Date
   onSelect: (id: string) => void
+  onSettings: () => void
 }
 
-export function TodayHeader({ today, selected, onSelect }: TodayHeaderProps) {
+export function TodayHeader({ today, selected, onSelect, onSettings }: TodayHeaderProps) {
   const selectedId = dateId(selected)
   const daysSinceMonday = (selected.getDay() + 6) % 7
 
@@ -44,6 +45,10 @@ export function TodayHeader({ today, selected, onSelect }: TodayHeaderProps) {
             onClick={() => onSelect(dateId(addDays(selected, 7)))}
           >
             <ChevronRight size={20} aria-hidden="true" />
+          </button>
+          <button type="button" className="icon-button" aria-label="Configuración" aria-haspopup="dialog"
+            onClick={onSettings}>
+            <Settings size={18} aria-hidden="true" />
           </button>
         </div>
       </div>

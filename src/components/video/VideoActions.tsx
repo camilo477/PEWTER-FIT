@@ -1,7 +1,7 @@
 import { liveQuery } from 'dexie'
 import { Ellipsis, Play } from 'lucide-react'
 import { createContext, useContext, useEffect, useState, type ReactNode } from 'react'
-import { videoAssociations } from '../../db/database'
+import { db, videoAssets, videoAssociations } from '../../db/database'
 import type { VideoAssociation, VideoTarget } from '../../types/video'
 import type { DurationOption } from '../timers/DurationForm'
 import { VideoDialog } from './VideoDialog'
@@ -10,6 +10,7 @@ interface Selection {
   target: VideoTarget
   name: string
   video?: VideoAssociation
+  missing?: boolean
   play: boolean
   duration?: DurationOption
   onEditWorkout?: () => void
@@ -18,6 +19,7 @@ interface Selection {
 
 interface VideoContextValue {
   links: Map<VideoTarget, VideoAssociation> | undefined
+  available: Set<string>
   open: (selection: Selection) => void
 }
 
@@ -25,20 +27,27 @@ const VideoContext = createContext<VideoContextValue | null>(null)
 
 export function VideoProvider({ children }: { children: ReactNode }) {
   const [links, setLinks] = useState<VideoContextValue['links']>()
+  const [available, setAvailable] = useState(new Set<string>())
   const [selection, setSelection] = useState<Selection>()
   const [failed, setFailed] = useState(false)
 
   useEffect(() => {
     if (failed) return
-    const subscription = liveQuery(() => videoAssociations.toArray()).subscribe({
-      next: (rows) => setLinks(new Map(rows.map((row) => [row.target, row]))),
+    const subscription = liveQuery(() => db.transaction('r', videoAssociations, videoAssets, async () => ({
+      rows: await videoAssociations.toArray(),
+      ids: await videoAssets.toCollection().primaryKeys(),
+    }))).subscribe({
+      next: ({ rows, ids }) => {
+        setLinks(new Map(rows.map((row) => [row.target, row])))
+        setAvailable(new Set(ids))
+      },
       error: () => setFailed(true),
     })
     return () => subscription.unsubscribe()
   }, [failed])
 
   return (
-    <VideoContext.Provider value={{ links: failed ? undefined : links, open: setSelection }}>
+    <VideoContext.Provider value={{ links: failed ? undefined : links, available, open: setSelection }}>
       {children}
       {failed && (
         <div role="alert" className="page-width fixed inset-x-0 bottom-(--nav-space) flex items-center justify-between bg-surface text-sm">
@@ -54,12 +63,13 @@ export function VideoProvider({ children }: { children: ReactNode }) {
 type ActionProps = Pick<Selection, 'target' | 'name' | 'onEditWorkout' | 'onResumeWorkout' | 'duration'>
 
 export function VideoActions({ target, name, onEditWorkout, onResumeWorkout, duration }: ActionProps) {
-  const { links, open } = useContext(VideoContext)!
+  const { links, available, open } = useContext(VideoContext)!
   const video = links?.get(target)
+  const missing = video?.type === 'local' && !available.has(video.assetId)
 
   return (
     <div className="flex shrink-0 items-center">
-      {video && (
+      {video && !missing && (
         <button
           type="button"
           aria-label={`Ver vídeo de ${name}`}
@@ -76,7 +86,7 @@ export function VideoActions({ target, name, onEditWorkout, onResumeWorkout, dur
         aria-haspopup="dialog"
         disabled={!links}
         className="icon-button text-muted"
-        onClick={() => open({ target, name, video, play: false, onEditWorkout, onResumeWorkout, duration })}
+        onClick={() => open({ target, name, video, missing, play: false, onEditWorkout, onResumeWorkout, duration })}
       >
         <Ellipsis size={18} aria-hidden="true" />
       </button>

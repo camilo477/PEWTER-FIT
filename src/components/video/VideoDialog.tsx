@@ -12,6 +12,7 @@ interface VideoDialogProps {
   target: VideoTarget
   name: string
   video?: VideoAssociation
+  missing?: boolean
   play: boolean
   duration?: DurationOption
   onEditWorkout?: () => void
@@ -22,7 +23,7 @@ interface VideoDialogProps {
 type Mode = 'menu' | 'play' | 'edit' | 'remove' | 'timer'
 
 export function VideoDialog({
-  target, name, video, play, duration, onEditWorkout, onResumeWorkout, onClose,
+  target, name, video, missing, play, duration, onEditWorkout, onResumeWorkout, onClose,
 }: VideoDialogProps) {
   const [mode, setMode] = useState<Mode>(play ? 'play' : 'menu')
   const [busy, setBusy] = useState(false)
@@ -81,7 +82,12 @@ export function VideoDialog({
               <Pencil size={18} aria-hidden="true" /> Editar entrenamiento
             </button>
           )}
-          {video && (
+          {missing && video?.type === 'local' && (
+            <p className="py-3 text-sm text-muted wrap-anywhere">
+              El vídeo local {video.file?.fileName} no está en este dispositivo. Puedes volver a seleccionarlo en «Cambiar vídeo».
+            </p>
+          )}
+          {video && !missing && (
             <button className="video-option" onClick={() => setMode('play')}>
               <Play size={18} aria-hidden="true" /> Ver vídeo
             </button>

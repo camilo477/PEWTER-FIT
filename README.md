@@ -20,6 +20,38 @@ y la marca indica si se completó toda la rutina.
 La barra inferior permite consultar **Calendario** y **Progreso**, o regresar
 a la fecha actual con **Hoy**.
 
+## Copias de seguridad
+
+En **Hoy**, pulsa el engranaje de la esquina superior derecha para abrir
+**Copias de seguridad**. Puedes hacerlo sin conexión con la aplicación abierta.
+
+1. En el dispositivo de origen, pulsa **Exportar datos**. Android te
+   permite elegir una carpeta. En el PC, el navegador descarga el archivo
+   `PewterFit-AAAA-MM-DD.json`.
+2. Guarda el archivo en un lugar privado. Contiene datos personales sin
+   cifrar. Para cambiar de dispositivo, cópialo sin editar, por ejemplo
+   mediante USB, del teléfono al PC o en sentido contrario.
+3. En el destino, finaliza el cronómetro y cualquier temporizador. Guarda
+   o descarta los recorridos GPS pendientes. Pulsa **Restaurar datos**,
+   elige el JSON y revisa la fecha y las cantidades de la copia.
+4. Usa **Exportar datos actuales** si quieres conservar una copia previa.
+   **Reemplazar datos** sustituye los datos actuales por los del archivo.
+   Puedes cancelar antes de confirmar. Si falla la escritura, los datos
+   anteriores se conservan.
+
+La copia incluye las rutinas personalizadas, sesiones y marcas, series,
+duraciones finalizadas, preferencias, recorridos guardados, mediciones y
+enlaces de YouTube. Las cuentas activas y los recorridos pendientes quedan
+fuera. La restauración conserva los archivos de vídeo que ya están en el
+dispositivo. El JSON contiene sus referencias y metadatos. Si falta un
+archivo, puedes volver a seleccionarlo desde **Cambiar vídeo**.
+
+El formato 1 identifica a Pewter Fit y el esquema 9 de IndexedDB. La
+aplicación comprueba la integridad del archivo y las relaciones entre
+registros antes de ofrecer el reemplazo. Utiliza únicamente copias de
+confianza. La transferencia es manual y las dos instalaciones siguen
+guardando sus datos por separado.
+
 ## Recorridos de cardio
 
 En **Hoy**, toca el nombre de un ejercicio de **Cardio** o **Regreso**

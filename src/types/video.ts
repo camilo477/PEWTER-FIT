@@ -8,7 +8,7 @@ export interface YouTubeVideo {
 
 export type VideoAssociation = { target: VideoTarget } & (
   | YouTubeVideo
-  | { type: 'local'; assetId: string }
+  | { type: 'local'; assetId: string; file?: { fileName: string; size: number; mimeType: string } }
 )
 
 export interface VideoAsset {

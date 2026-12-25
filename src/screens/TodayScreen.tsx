@@ -1,3 +1,5 @@
+import { useState } from 'react'
+import { BackupDialog } from '../components/BackupDialog'
 import { ExerciseList } from '../components/ExerciseSection'
 import { TodayHeader } from '../components/TodayHeader'
 import { WorkoutSummary } from '../components/WorkoutSummary'
@@ -14,6 +16,8 @@ interface TodayScreenProps {
 }
 
 export function TodayScreen({ date, today, session, onSelect, onEdit }: TodayScreenProps) {
+  const [settings, setSettings] = useState(false)
+  const [revision, setRevision] = useState(0)
   const {
     workout, completed, records, recordSet, toggleChecks, readFailed, retryRead,
     blocked, stopwatch, activeDate, savingProgress, count, total, completedSets,
@@ -21,7 +25,9 @@ export function TodayScreen({ date, today, session, onSelect, onEdit }: TodayScr
 
   return (
     <>
-      <TodayHeader today={today} selected={localDate(date)} onSelect={onSelect} />
+      <TodayHeader today={today} selected={localDate(date)} onSelect={onSelect} onSettings={() => setSettings(true)} />
+      {settings && <BackupDialog pending={savingProgress || blocked} onClose={() => setSettings(false)}
+        onRestored={() => setRevision((value) => value + 1)} />}
       {readFailed && (
         <div role="alert" className="mt-5 flex items-center justify-between gap-3 text-sm">
           No se pudo cargar tu entrenamiento.
@@ -32,7 +38,7 @@ export function TodayScreen({ date, today, session, onSelect, onEdit }: TodayScr
       )}
       {workout && (
         <WorkoutSummary
-          key={`summary-${date}`}
+          key={`summary-${date}-${revision}`}
           workout={workout}
           completed={count}
           total={total}
@@ -47,7 +53,7 @@ export function TodayScreen({ date, today, session, onSelect, onEdit }: TodayScr
         />
       )}
       {workout && !workout.isRest && total > 0 && (
-        <div key={date} className="mt-6">
+        <div key={`${date}-${revision}`} className="mt-6">
           <fieldset className="min-w-0 space-y-6" disabled={blocked}>
             <ExerciseList
               date={date}
