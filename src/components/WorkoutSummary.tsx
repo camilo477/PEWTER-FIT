@@ -1,0 +1,36 @@
+import type { Workout } from '../types/workout'
+
+interface WorkoutSummaryProps {
+  workout: Workout
+  completed: number
+  total: number
+}
+
+export function WorkoutSummary({ workout, completed, total }: WorkoutSummaryProps) {
+  const progress = `${completed} de ${total} ejercicios`
+
+  return (
+    <div className="mt-5">
+      <h1 className="text-[1.75rem]/9 font-bold tracking-[-0.035em]">{workout.name}</h1>
+      <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-sm text-muted">
+        <p>{workout.description}</p>
+        <p className="text-[0.8125rem] tabular-nums">
+          <span className="font-semibold text-primary">{completed} de {total}</span> ejercicios
+        </p>
+      </div>
+      <div
+        role="progressbar"
+        aria-label="Progreso del entrenamiento"
+        aria-valuenow={completed}
+        aria-valuemax={total}
+        aria-valuetext={progress}
+        className="mt-3.5 h-1.5 overflow-hidden rounded-full bg-track"
+      >
+        <div
+          className="h-full rounded-full bg-accent motion-safe:transition-[width] motion-safe:duration-200"
+          style={{ width: `${(completed / total) * 100}%` }}
+        />
+      </div>
+    </div>
+  )
+}

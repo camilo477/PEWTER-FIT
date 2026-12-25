@@ -1,0 +1,75 @@
+# Dependencias y compilaciones
+node_modules/
+dist/
+dist-ssr/
+build/
+.vite/
+.vite-temp/
+*.tsbuildinfo
+
+# Variables locales y credenciales
+.env
+.env.*
+!.env.example
+*.local
+.npmrc
+*.pem
+*.key
+*.p12
+*.pfx
+
+# Registros y archivos temporales
+logs/
+*.log
+*.log.*
+.cache/
+tmp/
+temp/
+*.tmp
+*.temp
+*.swp
+*.swo
+*~
+
+# Cobertura, resultados y capturas
+coverage/
+.nyc_output/
+test-results/
+playwright-report/
+screenshots/
+capturas/
+*.screenshot.png
+
+# Editores y sistema operativo
+.vscode/
+.idea/
+*.code-workspace
+.DS_Store
+Thumbs.db
+Desktop.ini
+
+# Datos personales, exportaciones y copias locales
+personal-data/
+user-data/
+local-data/
+private/
+*.local.json
+exports/
+workout-exports/
+exportaciones/
+*.fit
+*.gpx
+*.tcx
+*.csv
+backups/
+backup/
+*.bak
+*.backup
+*.db
+*.db-*
+*.sqlite
+*.sqlite-*
+*.sqlite3
+*.sqlite3-*
+*.sql
+*.dump

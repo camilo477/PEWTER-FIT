@@ -1,0 +1,132 @@
+@import "tailwindcss";
+
+@theme {
+  --font-sans: "Inter Variable", system-ui, sans-serif;
+  --color-canvas: #111214;
+  --color-surface: #1b1c20;
+  --color-nav: #17181b;
+  --color-accent: #ff5959;
+  --color-accent-dark: #382124;
+  --color-primary: #f5f5f5;
+  --color-muted: #a1a1aa;
+  --color-completed: #b4b4bc;
+  --color-divider: #2a2b30;
+  --color-track: #313238;
+  --color-control: #70717b;
+}
+
+@layer base {
+  html {
+    --nav-height: 4.25rem;
+    --nav-space: calc(var(--nav-height) + env(safe-area-inset-bottom) + 1px);
+
+    color-scheme: dark;
+    background: var(--color-canvas);
+    color: var(--color-primary);
+    scroll-padding-bottom: calc(var(--nav-space) + 1rem);
+  }
+
+  main {
+    padding-top: calc(clamp(1.25rem, 5vw, 2.25rem) + env(safe-area-inset-top));
+    padding-bottom: var(--nav-space);
+  }
+
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: -3px;
+  }
+}
+
+@layer components {
+  .page-width {
+    --gutter: clamp(1rem, 5vw, 1.25rem);
+
+    max-width: 41rem;
+    margin-inline: auto;
+    padding-left: max(var(--gutter), env(safe-area-inset-left));
+    padding-right: max(var(--gutter), env(safe-area-inset-right));
+  }
+
+  .weekday {
+    width: min(13%, 3.25rem);
+    min-height: 3.875rem;
+  }
+
+  .weekday:not([aria-current]) > :first-child {
+    color: var(--color-muted);
+  }
+
+  .weekday[aria-current] {
+    color: var(--color-accent);
+    background: var(--color-accent-dark);
+  }
+
+  .exercise {
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+  }
+
+  .check-circle {
+    border-color: var(--color-control);
+    color: var(--color-canvas);
+  }
+
+  .check-circle svg {
+    opacity: 0;
+    transform: scale(0.8);
+  }
+
+  @media (hover: hover) {
+    .exercise:hover .check-circle {
+      border-color: var(--color-primary);
+    }
+  }
+
+  .exercise input:focus-visible ~ .check-circle {
+    outline: 2px solid var(--color-primary);
+    outline-offset: 4px;
+  }
+
+  .exercise input:checked ~ span .exercise-name {
+    color: var(--color-completed);
+  }
+
+  .exercise input:checked ~ .check-circle {
+    border-color: var(--color-accent);
+    background: var(--color-accent);
+  }
+
+  .exercise input:checked ~ .check-circle svg {
+    opacity: 1;
+    transform: scale(1);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .exercise-name,
+    .check-circle,
+    .check-circle svg {
+      transition: color 180ms, background-color 180ms, border-color 180ms,
+        opacity 180ms, transform 180ms;
+    }
+  }
+
+  .bottom-nav {
+    background: var(--color-nav);
+    padding-bottom: env(safe-area-inset-bottom);
+  }
+
+  .nav-item {
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    gap: 0.25rem;
+    min-height: var(--nav-height);
+    font-weight: 550;
+    font-size: 0.75rem;
+  }
+
+  .nav-item:disabled {
+    color: var(--color-muted);
+  }
+}
