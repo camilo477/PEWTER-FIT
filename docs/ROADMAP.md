@@ -12,8 +12,9 @@ la plantilla semanal.
 - [x] 03B. Vídeos opcionales de YouTube o del dispositivo y una sola marca de flexibilidad en todas las fechas.
 - [x] 04A. Editor de ejercicios de una sesión.
 - [x] 04B. Cambios por fecha, versiones de plantillas semanales y recuperación de rutinas.
-- [ ] 04C. Personalización de entrenamientos completos y descansos.
-- [ ] 05. Registro de pesos, series y temporizadores.
+- [x] 04C. Personalización de entrenamientos completos, copias entre fechas y días de descanso.
+- [ ] 05A. Registro de pesos y series.
+- [ ] 05B. Temporizadores y cronómetros.
 - [ ] 06. Calendario e historial.
 - [ ] 07. Progreso físico y estadísticas.
 - [ ] 08. PWA, funcionamiento offline y copias de seguridad.

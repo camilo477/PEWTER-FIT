@@ -4,7 +4,7 @@ import { ExerciseSection } from '../components/ExerciseSection'
 import { TodayHeader } from '../components/TodayHeader'
 import { WorkoutSummary } from '../components/WorkoutSummary'
 import { WorkoutEditor } from '../components/editor/WorkoutEditor'
-import { weeklyRoutine } from '../data/weeklyRoutine'
+import { localDate } from '../localDate'
 import { checkIds } from '../exercises'
 import { useToday } from '../hooks/useToday'
 import { useWorkoutSession } from '../hooks/useWorkoutSession'
@@ -15,11 +15,9 @@ export function TodayScreen() {
   const [manualDate, setManualDate] = useState<string | null>(null)
   const [editing, setEditing] = useState<{ date: string; workout: Workout }>()
   const date = editing?.date ?? manualDate ?? today
-  // Mediodía local evita interpretar una fecha sin hora como medianoche UTC.
-  const selected = new Date(`${date}T12:00:00`)
-  const original = weeklyRoutine.find((day) => day.weekday === selected.getDay())!
+  const selected = localDate(date)
   const { workout, plan, completed, toggleChecks, readFailed, retryRead, failedDate, blocked, retrySave } =
-    useWorkoutSession(date, original)
+    useWorkoutSession(date)
   const exercises = workout?.groups.flatMap((group) => group.exercises) ?? []
   const count = exercises.filter((exercise) =>
     checkIds(exercise).every((id) => completed.has(id)),
@@ -34,6 +32,7 @@ export function TodayScreen() {
       <WorkoutEditor
         date={editing.date}
         workout={editing.workout}
+        completed={completed}
         plan={plan}
         retryRead={retryRead}
         onClose={() => {
@@ -65,7 +64,7 @@ export function TodayScreen() {
             onEdit={blocked ? undefined : () => setEditing({ date, workout })}
           />
         )}
-        {workout && !workout.isRest && (
+        {workout && !workout.isRest && exercises.length > 0 && (
           <div key={date} className="mt-6">
             <fieldset className="min-w-0 space-y-6" disabled={blocked}>
               {workout.groups.map((group) => (

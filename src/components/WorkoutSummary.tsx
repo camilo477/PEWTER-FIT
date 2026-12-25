@@ -1,3 +1,5 @@
+import { Ellipsis } from 'lucide-react'
+import { workoutDetails } from '../exercises'
 import type { Workout } from '../types/workout'
 import { VideoActions } from './video/VideoActions'
 
@@ -10,28 +12,39 @@ interface WorkoutSummaryProps {
 
 export function WorkoutSummary({ workout, completed, total, onEdit }: WorkoutSummaryProps) {
   const unit = total === 1 ? 'ejercicio' : 'ejercicios'
+  const hasProgress = !workout.isRest && total > 0
+  const details = workoutDetails(workout)
 
   return (
     <div className="mt-5">
       <div className="flex items-center justify-between">
-        <h1 className="text-[1.75rem]/9 font-bold tracking-[-0.035em]">{workout.name}</h1>
-        {!workout.isRest && (
-          <div className="-my-1 -mr-2">
+        <h1 className="min-w-0 text-[1.75rem]/9 font-bold tracking-[-0.035em] wrap-anywhere">{workout.name}</h1>
+        <div className="-my-1 -mr-2 shrink-0">
+          {workout.isRest ? (
+            <button
+              type="button"
+              className="icon-button text-muted"
+              aria-label="Opciones del día de descanso"
+              aria-haspopup="dialog"
+              disabled={!onEdit}
+              onClick={onEdit}
+            >
+              <Ellipsis size={18} aria-hidden="true" />
+            </button>
+          ) : (
             <VideoActions target={`workout:${workout.id}`} name={workout.name} onEditWorkout={onEdit} />
-          </div>
-        )}
+          )}
+        </div>
       </div>
       <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-sm text-muted">
-        <p>
-          {workout.location && `${workout.location} · `}{workout.description}
-        </p>
-        {!workout.isRest && (
-          <p className="text-[0.8125rem] tabular-nums">
+        {details && <p className="min-w-0 wrap-anywhere">{details}</p>}
+        {hasProgress && (
+          <p className="ml-auto text-[0.8125rem] tabular-nums">
             <span className="font-semibold text-primary">{completed} de {total}</span> {unit}
           </p>
         )}
       </div>
-      {!workout.isRest && (
+      {hasProgress && (
         <div
           role="progressbar"
           aria-label="Progreso del entrenamiento"

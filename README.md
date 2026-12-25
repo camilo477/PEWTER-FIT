@@ -16,10 +16,12 @@ y la marca indica si se completó toda la rutina.
 
 Calendario y Progreso siguen deshabilitados.
 
-## Editar ejercicios
+## Personalizar un entrenamiento
 
 Selecciona una fecha con entrenamiento, abre los tres puntos junto al nombre
-de la rutina y elige **Editar entrenamiento**.
+de la rutina y elige **Editar entrenamiento**. En el menú de tres puntos del
+editor, **Editar información** permite cambiar el nombre, la ubicación y la
+descripción. Solo el nombre es obligatorio.
 
 - Toca un ejercicio para cambiar su nombre, categoría o medición. Puedes
   elegir repeticiones, tiempo por serie, duración total, distancia en
@@ -39,8 +41,28 @@ Al pulsar **Guardar cambios**, elige dónde aplicar el borrador.
   diálogo muestra cuándo entrará en vigor.
 
 Ambas opciones conservan las marcas de los ejercicios que siguen en la sesión.
-Editar o quitar un ejercicio mantiene sus vídeos guardados. **Cancelar** en
+La aplicación pide confirmación antes de quitar marcas. **Cancelar** en
 el diálogo permite volver al borrador.
+
+### Descansos y entrenamientos nuevos
+
+En un día de descanso, abre los tres puntos y elige **Crear entrenamiento**.
+Ponle un nombre y agrega al menos un ejercicio antes de guardar.
+
+Para descansar un día de entrenamiento, selecciona **Convertir en descanso**
+en el editor. Revisa el borrador y elige el alcance al guardar. Si ya tienes
+marcas, **Desde la próxima semana** conserva la sesión actual y su progreso.
+Si ya hay una versión programada para esa misma semana, se respeta.
+
+### Copiar un entrenamiento
+
+En el menú del descanso o del editor, elige **Copiar entrenamiento de otro
+día**. Busca la fecha de origen por semana o con **Ir a fecha**. Revisa la
+vista previa y pulsa **Usar copia**. Puedes ajustar la copia antes de guardar.
+
+La copia conserva los ejercicios y sus vídeos. Las marcas del origen se
+quedan en su fecha. Puedes conservar también el vídeo general. Su referencia
+se guarda al confirmar los cambios y comparte el archivo local sin duplicarlo.
 
 ### Recuperar una rutina
 
@@ -51,8 +73,9 @@ de guardar.
   fecha. Para deshacer una excepción, elige **Solo esta fecha** después de
   recuperarla. Si no hay marcas, la fecha volverá a seguir la plantilla hasta
   la primera marca. Si ya hay progreso, conservará su propia sesión.
-- **Restaurar rutina original** carga los ejercicios predeterminados de ese
-  día. Puedes guardarlos para una fecha o como una nueva versión semanal.
+- **Restaurar rutina original** recupera el entrenamiento completo o el
+  descanso predeterminado del día. Puedes guardarlo para una fecha o como
+  una nueva versión semanal.
 
 ## Vídeos opcionales
 

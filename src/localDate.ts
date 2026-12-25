@@ -5,6 +5,11 @@ export function dateId(date: Date) {
   return `${year}-${month}-${day}`
 }
 
+// Mediodía local evita interpretar una fecha sin hora como medianoche UTC.
+export function localDate(id: string) {
+  return new Date(`${id}T12:00:00`)
+}
+
 export function addDays(date: Date, days: number) {
   const result = new Date(date)
   result.setDate(result.getDate() + days)

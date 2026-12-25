@@ -1,4 +1,4 @@
-import type { Exercise } from './types/workout'
+import type { Exercise, Workout } from './types/workout'
 
 const numberFormat = new Intl.NumberFormat('es-ES', { maximumSignificantDigits: 16 })
 
@@ -32,4 +32,36 @@ export function checkIds(exercise: Exercise) {
     return exercise.rounds.flatMap((round) => round.stretches.map((stretch) => stretch.id))
   }
   return [exercise.id]
+}
+
+export function workoutDetails(workout: Workout) {
+  return [workout.location, workout.description].filter(Boolean).join(' · ')
+}
+
+// Una plantilla o copia nueva nunca hereda las rondas de una sesión antigua.
+export function withoutRounds(workout: Workout) {
+  const copy = structuredClone(workout)
+  for (const group of copy.groups) {
+    for (const exercise of group.exercises) delete exercise.rounds
+  }
+  return copy
+}
+
+export function reconcileProgress(original: Workout, completed: ReadonlySet<string>, draft: Workout) {
+  const allowed = new Set(draft.groups.flatMap((group) => group.exercises.flatMap(checkIds)))
+  const retained = [...completed].filter((id) => allowed.has(id))
+  const lost = new Set([...completed].filter((id) => !allowed.has(id)))
+
+  // Una rutina antigua completada equivale a una sola marca en la copia nueva.
+  for (const group of original.groups) {
+    for (const exercise of group.exercises) {
+      if (!exercise.rounds?.length || !allowed.has(exercise.id)) continue
+      const ids = checkIds(exercise)
+      if (ids.every((id) => completed.has(id))) {
+        retained.push(exercise.id)
+        for (const id of ids) lost.delete(id)
+      }
+    }
+  }
+  return { retained, lost: [...lost] }
 }

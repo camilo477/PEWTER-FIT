@@ -1,14 +1,16 @@
 import { useEffect, useState } from 'react'
 import { Ellipsis, Pencil, Plus } from 'lucide-react'
 import { saveWorkoutSession, type SaveScope } from '../../db/workoutSessions'
-import { categories, fieldsFor } from '../../editor/exerciseForm'
-import { applyExercise, draftError, removeExercise, replaceGroup } from '../../editor/workoutDraft'
-import { formatDate } from '../../localDate'
+import { categories } from '../../editor/exerciseForm'
+import { applyExercise, draftError, editableValues, removeExercise, replaceGroup, restDay } from '../../editor/workoutDraft'
+import { workoutDetails } from '../../exercises'
+import { addDays, dateId, formatDate, localDate } from '../../localDate'
 import type { Category, Exercise, ExerciseGroup, WeeklyPlan, Workout } from '../../types/workout'
-import { Dialog } from '../Dialog'
 import { EditorGroup } from './EditorGroup'
 import { ExerciseForm } from './ExerciseForm'
-import { RestoreDialog, SaveScopeDialog, type RestoreSource } from './RoutineDialog'
+import { CopyWorkoutDialog } from './CopyWorkoutDialog'
+import { WorkoutInfoDialog } from './WorkoutInfoDialog'
+import { Confirmation, RoutineOptions, SaveScopeDialog, type RestoreSource, type RoutineAction } from './RoutineDialog'
 
 type EditorDialog =
   | { type: 'form'; category: Category; exercise?: Exercise }
@@ -17,31 +19,32 @@ type EditorDialog =
   | { type: 'scope' }
   | { type: 'options' }
   | { type: 'restore'; source: RestoreSource }
+  | { type: 'info' | 'copy' | 'rest' }
+  | { type: 'loss'; scope: SaveScope; lost: string[] }
 
 interface WorkoutEditorProps {
   date: string
   workout: Workout
+  completed: ReadonlySet<string>
   plan?: WeeklyPlan
   retryRead: () => void
   onClose: () => void
 }
 
-function editableValues(groups: ExerciseGroup[]) {
-  return JSON.stringify(groups.flatMap((group) =>
-    group.exercises.map((exercise) => [exercise.id, fieldsFor(group.id, exercise)]),
-  ))
-}
-
-export function WorkoutEditor({ date, workout, plan, retryRead, onClose }: WorkoutEditorProps) {
-  const selected = new Date(`${date}T12:00:00`)
-  const [groups, setGroups] = useState(() => structuredClone(workout.groups))
+export function WorkoutEditor({ date, workout, completed, plan, retryRead, onClose }: WorkoutEditorProps) {
+  const selected = localDate(date)
+  const [draft, setDraft] = useState(() => structuredClone(workout))
+  const [copyVideoFrom, setCopyVideoFrom] = useState<string>()
   const [recovering, setRecovering] = useState(false)
-  const [dialog, setDialog] = useState<EditorDialog>()
+  const [dialog, setDialog] = useState<EditorDialog | undefined>(workout.isRest ? { type: 'options' } : undefined)
   const [saving, setSaving] = useState(false)
   const [saveFailed, setSaveFailed] = useState(false)
-  const dirty = recovering || editableValues(groups) !== editableValues(workout.groups)
-  const missing = categories.find((id) => !groups.some((group) => group.id === id))
-  const error = draftError(groups)
+  const { groups } = draft
+  const details = workoutDetails(draft)
+  const dirty = recovering || editableValues(draft) !== editableValues(workout)
+  const missing = !draft.isRest && categories.find((id) => !groups.some((group) => group.id === id))
+  const error = draftError(draft)
+  const cancelAction = workout.isRest && !dirty ? onClose : closeDialog
 
   useEffect(() => {
     window.scrollTo(0, 0)
@@ -58,25 +61,50 @@ export function WorkoutEditor({ date, workout, plan, retryRead, onClose }: Worko
     setDialog(undefined)
   }
 
-  function updateDraft(next: ExerciseGroup[], follow = false) {
-    setGroups(next)
-    setRecovering(follow)
+  function updateDraft(next: Workout) {
+    setDraft(next)
+    setRecovering(false)
     setSaveFailed(false)
+    closeDialog()
+  }
+
+  function updateGroups(groups: ExerciseGroup[]) {
+    updateDraft({ ...draft, groups })
+  }
+
+  function replaceDraft(next: Workout, videoFrom?: string) {
+    setCopyVideoFrom(videoFrom)
+    updateDraft(next)
+    window.scrollTo(0, 0)
   }
 
   function restore(source: RestoreSource) {
     if (!plan) return
-    updateDraft(structuredClone(plan[source].groups), source === 'usual')
-    closeDialog()
+    replaceDraft(structuredClone(plan[source]))
+    setRecovering(source === 'usual')
   }
 
-  async function save(scope: SaveScope) {
+  function chooseAction(action: RoutineAction) {
+    if (action === 'original' || action === 'usual') {
+      if (dirty) setDialog({ type: 'restore', source: action })
+      else restore(action)
+    } else {
+      setDialog({ type: action })
+    }
+  }
+
+  async function save(scope: SaveScope, confirmedLoss?: string[]) {
     if (saving || error || !plan) return
     setSaving(true)
     setSaveFailed(false)
     try {
-      await saveWorkoutSession(date, { ...workout, groups }, scope)
-      onClose()
+      const result = await saveWorkoutSession(date, draft, scope, { copyVideoFrom, confirmedLoss })
+      if (result) {
+        setDialog({ type: 'loss', scope, lost: result.lost })
+        setSaving(false)
+      } else {
+        onClose()
+      }
     } catch {
       closeDialog()
       setSaveFailed(true)
@@ -101,12 +129,13 @@ export function WorkoutEditor({ date, workout, plan, retryRead, onClose }: Worko
             <Ellipsis size={18} aria-hidden="true" />
           </button>
         </div>
-        <h1 className="text-[1.75rem]/9 font-bold tracking-[-0.035em]">{workout.name}</h1>
+        <h1 className="text-[1.75rem]/9 font-bold tracking-[-0.035em] wrap-anywhere">{draft.name}</h1>
+        {details && <p className="mt-1 text-sm text-muted wrap-anywhere">{details}</p>}
         <time dateTime={date} className="mt-1 block text-sm text-muted">
           {formatDate(selected)}
         </time>
       </header>
-      <fieldset disabled={saving} className="mt-5 min-w-0 space-y-6 pb-7">
+      <fieldset hidden={draft.isRest} disabled={saving} className="mt-5 min-w-0 space-y-6 pb-7">
         {groups.map((group) => (
           <EditorGroup
             key={group.id}
@@ -114,9 +143,10 @@ export function WorkoutEditor({ date, workout, plan, retryRead, onClose }: Worko
             onAdd={() => setDialog({ type: 'form', category: group.id })}
             onEdit={(exercise) => setDialog({ type: 'form', category: group.id, exercise })}
             onRemove={(exercise) => setDialog({ type: 'remove', exercise })}
-            onReorder={(items) => updateDraft(replaceGroup(groups, group.id, items))}
+            onReorder={(items) => updateGroups(replaceGroup(groups, group.id, items))}
           />
         ))}
+        {!groups.length && error && <p className="text-center text-sm text-muted">{error}</p>}
         {missing && (
           <button
             type="button"
@@ -133,7 +163,7 @@ export function WorkoutEditor({ date, workout, plan, retryRead, onClose }: Worko
           No se pudo consultar la rutina semanal.
           <button className="min-h-11 text-accent" onClick={retryRead}>Reintentar</button>
         </div>
-      ) : (error || saveFailed) && (
+      ) : ((error && groups.length > 0) || saveFailed) && (
         <p role="alert" className="sticky bottom-(--nav-space) bg-canvas py-3 text-center text-sm text-accent">
           {error ?? 'No se pudo guardar. Tu borrador sigue aquí. Inténtalo de nuevo.'}
         </p>
@@ -162,63 +192,98 @@ export function WorkoutEditor({ date, workout, plan, retryRead, onClose }: Worko
           selected={selected}
           nextEffectiveFrom={plan.nextEffectiveFrom}
           recovering={recovering}
+          restWithProgress={draft.isRest && completed.size > 0}
           saving={saving}
           onSave={save}
           onClose={closeDialog}
         />
       )}
       {dialog?.type === 'options' && plan && (
-        <RestoreDialog
-          onRestore={(source) => dirty ? setDialog({ type: 'restore', source }) : restore(source)}
-          onClose={closeDialog}
+        <RoutineOptions isRest={draft.isRest} onSelect={chooseAction} onClose={cancelAction} />
+      )}
+      {dialog?.type === 'info' && (
+        <WorkoutInfoDialog workout={draft} onApply={updateDraft} onClose={cancelAction} />
+      )}
+      {dialog?.type === 'copy' && (
+        <CopyWorkoutDialog
+          destination={date}
+          workout={workout}
+          completed={completed}
+          replacing={dirty || !draft.isRest}
+          onCopy={replaceDraft}
+          onClose={cancelAction}
         />
       )}
+      {dialog?.type === 'rest' && (
+        <Confirmation
+          title="¿Convertir este entrenamiento en descanso?"
+          confirm="Convertir en descanso"
+          onClose={closeDialog}
+          onConfirm={() => replaceDraft(restDay(workout.weekday))}
+        >
+          <p className="text-sm text-muted">Esta fecha quedará sin ejercicios programados.</p>
+          {dirty && <p className="text-sm">Se reemplazarán los cambios pendientes del borrador.</p>}
+          {completed.size > 0 && (
+            <p className="text-sm">
+              Guardar el descanso en esta fecha eliminará sus marcas de ejercicios completados.{' '}
+              {plan?.nextEffectiveFrom === dateId(addDays(selected, 7))
+                ? 'La próxima semana ya tiene un cambio programado.'
+                : 'Para conservarlas, elige «Desde la próxima semana» al guardar.'}
+            </p>
+          )}
+        </Confirmation>
+      )}
+      {dialog?.type === 'loss' && (
+        <Confirmation
+          title="¿Guardar y quitar marcas?"
+          confirm="Guardar y quitar marcas"
+          busy={saving}
+          onClose={closeDialog}
+          onConfirm={() => save(dialog.scope, dialog.lost)}
+        >
+          <p className="text-sm">
+            Al guardar se {dialog.lost.length === 1 ? 'eliminará 1 marca' : `eliminarán ${dialog.lost.length} marcas`}
+            {' '}del {formatDate(selected).toLowerCase()}. Las demás fechas conservarán su progreso.
+          </p>
+        </Confirmation>
+      )}
       {dialog?.type === 'restore' && plan && (
-        <Dialog title="¿Reemplazar el borrador?" onClose={closeDialog}>
+        <Confirmation
+          title="¿Reemplazar el borrador?"
+          confirm="Reemplazar"
+          onClose={closeDialog}
+          onConfirm={() => restore(dialog.source)}
+        >
           <p className="text-sm text-muted">
             Se perderán los cambios pendientes. Podrás revisar la rutina
             {dialog.source === 'usual' ? ' habitual' : ' original'} antes de guardarla.
           </p>
-          <div className="flex gap-3">
-            <button className="action-cancel" onClick={closeDialog}>Cancelar</button>
-            <button className="action-confirm" onClick={() => restore(dialog.source)}>Reemplazar</button>
-          </div>
-        </Dialog>
+        </Confirmation>
       )}
       {dialog?.type === 'form' && (
         <ExerciseForm
           category={dialog.category}
           exercise={dialog.exercise}
           onClose={closeDialog}
-          onApply={(next) => {
-            updateDraft(applyExercise(groups, next, dialog.exercise))
-            closeDialog()
-          }}
+          onApply={(next) => updateGroups(applyExercise(groups, next, dialog.exercise))}
         />
       )}
       {dialog?.type === 'remove' && (
-        <Dialog title={`¿Quitar ${dialog.exercise.name} de este entrenamiento?`} onClose={closeDialog}>
-          <div className="flex gap-3">
-            <button className="action-cancel" onClick={closeDialog}>Cancelar</button>
-            <button
-              className="action-confirm"
-              onClick={() => {
-                updateDraft(removeExercise(groups, dialog.exercise))
-                closeDialog()
-              }}
-            >
-              Quitar ejercicio
-            </button>
-          </div>
-        </Dialog>
+        <Confirmation
+          title={`¿Quitar ${dialog.exercise.name} de este entrenamiento?`}
+          confirm="Quitar ejercicio"
+          onClose={closeDialog}
+          onConfirm={() => updateGroups(removeExercise(groups, dialog.exercise))}
+        />
       )}
       {dialog?.type === 'discard' && (
-        <Dialog title="¿Descartar los cambios?" onClose={closeDialog}>
-          <div className="flex gap-3">
-            <button className="action-cancel" onClick={closeDialog}>Seguir editando</button>
-            <button className="action-confirm" onClick={onClose}>Descartar</button>
-          </div>
-        </Dialog>
+        <Confirmation
+          title="¿Descartar los cambios?"
+          confirm="Descartar"
+          cancel="Seguir editando"
+          onClose={closeDialog}
+          onConfirm={onClose}
+        />
       )}
     </main>
   )

@@ -1,4 +1,5 @@
 import Dexie from 'dexie'
+import { withoutRounds } from '../exercises'
 import type { WeeklyPlan, Workout } from '../types/workout'
 import { templateVersions } from './database'
 
@@ -19,15 +20,10 @@ export async function readWeeklyPlan(date: string, original: Workout): Promise<W
 export async function saveTemplateVersion(date: string, workout: Workout, now: string) {
   const { weekday } = workout
   const previous = await templateVersions.get([weekday, date])
-  const template = structuredClone(workout)
-  // Las rondas antiguas pertenecen al historial de la sesión que se editó.
-  for (const group of template.groups) {
-    for (const exercise of group.exercises) delete exercise.rounds
-  }
   await templateVersions.put({
     weekday,
     effectiveFrom: date,
-    workout: template,
+    workout: withoutRounds(workout),
     createdAt: previous?.createdAt ?? now,
     updatedAt: now,
   })

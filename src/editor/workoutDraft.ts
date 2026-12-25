@@ -1,4 +1,5 @@
-import type { Category, Exercise, ExerciseGroup } from '../types/workout'
+import { withoutRounds } from '../exercises'
+import type { Category, Exercise, ExerciseGroup, Workout } from '../types/workout'
 import { categories, categoryNames, fieldsFor, validateFields } from './exerciseForm'
 
 export function replaceGroup(groups: ExerciseGroup[], id: Category, exercises: Exercise[]) {
@@ -28,8 +29,31 @@ export function applyExercise(groups: ExerciseGroup[], next: Exercise, original?
   return replaceGroup(remaining, next.category, [...target, next])
 }
 
-export function draftError(groups: ExerciseGroup[]) {
-  if (!groups.length) return 'Conserva al menos un ejercicio en el entrenamiento.'
+export function copyWorkout(source: Workout, weekday: Workout['weekday']): Workout {
+  return { ...withoutRounds(source), id: crypto.randomUUID(), weekday }
+}
+
+export function restDay(weekday: Workout['weekday']): Workout {
+  return {
+    id: crypto.randomUUID(), weekday, name: 'Día de descanso',
+    description: 'Hoy no tienes ejercicios programados', location: null, isRest: true, groups: [],
+  }
+}
+
+export function editableValues(workout: Workout) {
+  const { id, weekday, name, location, description, isRest, groups } = workout
+  return JSON.stringify({
+    id, weekday, name, location, description, isRest,
+    groups: groups.map((group) => group.exercises.map((exercise) => [
+      exercise.id, exercise.order, fieldsFor(group.id, exercise),
+    ])),
+  })
+}
+
+export function draftError({ name, isRest, groups }: Workout) {
+  if (!name.trim()) return 'Escribe un nombre para el entrenamiento.'
+  if (isRest) return groups.length ? 'Un descanso debe quedar sin ejercicios.' : undefined
+  if (!groups.some((group) => group.exercises.length)) return 'Agrega tu primer ejercicio.'
   for (const group of groups) {
     for (const exercise of group.exercises) {
       const errors = validateFields(fieldsFor(group.id, exercise))
