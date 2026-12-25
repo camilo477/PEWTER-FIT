@@ -81,7 +81,6 @@ export function strengthTrends(records: ExercisePerformance[]) {
 }
 
 const recorded = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 20 })
-export const axisValue = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2 })
 export const signedChange = new Intl.NumberFormat('es-ES', { maximumFractionDigits: 2, signDisplay: 'exceptZero' })
 
 export function setText(trend: StrengthTrend, session: StrengthSession, set = session.best, full = false) {

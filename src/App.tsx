@@ -7,7 +7,7 @@ import { useAndroidBack } from './hooks/useAndroidBack'
 import { useToday } from './hooks/useToday'
 import { useWorkoutSession } from './hooks/useWorkoutSession'
 import { CalendarScreen } from './screens/CalendarScreen'
-import { ProgressScreen, type StrengthSelection } from './screens/ProgressScreen'
+import { ProgressScreen, type ProgressSelection } from './screens/ProgressScreen'
 import { TodayScreen } from './screens/TodayScreen'
 import type { Workout } from './types/workout'
 
@@ -18,7 +18,11 @@ export function App() {
   const returnTo = useRef<Destination>('today')
   const cancelEditor = useRef<HTMLButtonElement>(null)
   const [calendarDate, setCalendarDate] = useState<string>()
-  const [strength, setStrength] = useState<StrengthSelection>({ months: 3 })
+  const [progress, setProgress] = useState<ProgressSelection>({
+    section: 'strength',
+    strength: { months: 3 },
+    cardio: { activity: 'running', months: 3, metric: 'pace' },
+  })
   const [editing, setEditing] = useState<{ date: string; workout: Workout }>()
   const date = editing?.date ?? manualDate ?? today
   const selected = calendarDate ?? today
@@ -78,7 +82,7 @@ export function App() {
             {screen === 'calendar' ? (
               <CalendarScreen today={today} selected={selected} onSelect={setCalendarDate} onOpen={openWorkout} />
             ) : screen === 'progress' ? (
-              <ProgressScreen today={today} selection={strength} onSelect={setStrength} onOpen={openWorkout} />
+              <ProgressScreen today={today} selection={progress} onSelect={setProgress} onOpen={openWorkout} />
             ) : (
               <TodayScreen date={date} today={today} session={session} onSelect={selectDate}
                 onEdit={(workout) => setEditing({ date, workout })} />

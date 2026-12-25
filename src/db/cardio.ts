@@ -48,3 +48,11 @@ export function saveCardio(result: CardioResult, source: CardioRecord['source'],
     await sessions.put(session)
   })
 }
+
+export async function readCardioHistory(activity: CardioRecord['activityType'], start: string, today: string) {
+  const records = await cardioRecords.where('[activityType+date]')
+    .between([activity, start], [activity, today], true, true).toArray()
+  // Cada fila es un recorrido. Corregirlo no debe alterar el orden dentro del día.
+  return records.sort((a, b) => b.date.localeCompare(a.date) ||
+    (b.startedAt ?? Date.parse(b.createdAt)) - (a.startedAt ?? Date.parse(a.createdAt)))
+}

@@ -45,10 +45,29 @@ La distancia programada es solo una referencia. Los resultados permanecen
 en la fecha original al copiar rutinas. El editor pide confirmación si un
 cambio quita recorridos y protege los que están activos o pendientes.
 
+## Progreso de cardio
+
+En **Progreso → Cardio**, elige **Trotar** o **Caminar**. El periodo inicial
+es de tres meses. Puedes cambiarlo a un mes, seis meses, un año o **Todo**.
+El resumen suma la distancia y el tiempo efectivo de los recorridos guardados
+de esa actividad hasta hoy. El ritmo medio se obtiene dividiendo el tiempo
+total entre los kilómetros totales. Las marcas rápidas, los objetivos y los
+recorridos pendientes de guardar quedan fuera.
+
+Con dos o más recorridos puedes alternar entre **Ritmo** y **Distancia**.
+Cada punto representa un recorrido en orden cronológico, incluso si hay
+varios el mismo día. En **Ritmo**, los tiempos más rápidos por kilómetro
+aparecen arriba. Toca un punto para consultar su fecha y sus valores.
+
+El historial muestra primero los recorridos más recientes e indica si
+proceden del GPS o del registro manual. Toca una fila para abrir el
+entrenamiento de esa fecha. Al volver a **Progreso** se conservan los
+filtros y la selección. Las correcciones se reflejan automáticamente.
+
 ## Progreso de fuerza
 
 En **Hoy**, abre el ejercicio, escribe el peso y las repeticiones o segundos
-y marca la serie. **Progreso** usa las series confirmadas hasta hoy. Las
+y marca la serie. **Progreso → Fuerza** usa las series confirmadas hasta hoy. Las
 sugerencias, las series pendientes y las marcas rápidas quedan fuera.
 
 Busca el ejercicio por nombre. Si cambiaste el método de carga, la medición

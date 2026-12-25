@@ -31,8 +31,10 @@ export function initialActivity(exercise: Exercise): Activity {
   return ['jog-to-gym', 'easy-jog'].includes(exercise.id) || /trot|corr/i.test(exercise.name) ? 'running' : 'walking'
 }
 
+const kilometers = new Intl.NumberFormat('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+
 export function distanceText(meters: number) {
-  return (meters / 1000).toLocaleString('es-ES', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) + ' km'
+  return kilometers.format(meters / 1000) + ' km'
 }
 
 export function durationText(ms: number) {
@@ -40,8 +42,18 @@ export function durationText(ms: number) {
   return ms < 3600000 ? duration.slice(3) : duration
 }
 
-export function paceText(meters: number, ms: number) {
-  if (meters < 10 || ms <= 0) return '—'
-  const seconds = Math.round(ms / meters)
+// Milisegundos por metro equivalen a segundos por kilómetro.
+export function paceSeconds(meters: number, ms: number) {
+  if (meters < 10 || ms <= 0) return
+  return ms / meters
+}
+
+export function formatPace(value: number) {
+  const seconds = Math.round(value)
   return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2, '0')} min/km`
+}
+
+export function paceText(meters: number, ms: number) {
+  const seconds = paceSeconds(meters, ms)
+  return seconds === undefined ? '—' : formatPace(seconds)
 }
