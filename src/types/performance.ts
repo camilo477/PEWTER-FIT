@@ -38,6 +38,7 @@ export type SetAction =
   | { type: 'settings'; change: Partial<WeightSettings> }
 
 export interface ProgressLoss {
+  cardio: string[]
   checks: string[]
   sets: string[]
   stopwatch?: string

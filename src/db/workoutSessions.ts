@@ -1,4 +1,5 @@
 import Dexie, { liveQuery } from 'dexie'
+import { includesCardio, type CardioRecord } from '../cardio'
 import { weeklyRoutine } from '../data/weeklyRoutine'
 import { checkIds, reconcileProgress } from '../exercises'
 import { addDays, dateId, localDate } from '../localDate'
@@ -8,7 +9,7 @@ import type { ExercisePerformance, ProgressLoss, SetAction, SetExercise } from '
 import type { SetTimer } from '../types/timer'
 import type { WeeklyPlan, Workout, WorkoutSession } from '../types/workout'
 import {
-  db, exerciseRests, performances, sessions, templateVersions, timerPreferences, timers,
+  cardioRecords, db, exerciseRests, performances, sessions, templateVersions, timerPreferences, timers,
   videoAssociations, weightPreferences,
 } from './database'
 import { applySetAction } from './performances'
@@ -18,7 +19,7 @@ import { readWeeklyPlan, saveTemplateVersion } from './workoutTemplates'
 export type SessionResult =
   | {
     date: string; status: 'ready'; workout: Workout; completedIds: string[]; plan: WeeklyPlan
-    records: ExercisePerformance[]; stopwatch?: WorkoutSession['stopwatch']; activeDate?: string
+    records: ExercisePerformance[]; cardio: CardioRecord[]; stopwatch?: WorkoutSession['stopwatch']; activeDate?: string
   }
   | { date: string; status: 'error' }
 
@@ -41,7 +42,7 @@ export function resolveDay(usual: Workout, session: WorkoutSession | undefined, 
   }
 }
 
-async function readDay(date: string) {
+export async function readDay(date: string) {
   const weekday = localDate(date).getDay()
   const original = weeklyRoutine.find((day) => day.weekday === weekday)!
   const [session, plan, records] = await Promise.all([
@@ -79,9 +80,9 @@ export function observeSession(date: string, receive: (result: SessionResult) =>
   const subscription = liveQuery(async (): Promise<SessionResult> => {
     try {
       if (!db.isOpen()) await db.open()
-      const [day, activeDate] = await db.transaction('r', sessions, templateVersions, performances,
-        () => Promise.all([readDay(date), activeStopwatchDate()]))
-      return { date, status: 'ready', ...day, activeDate }
+      const [day, activeDate, cardio] = await db.transaction('r', [sessions, templateVersions, performances, cardioRecords],
+        () => Promise.all([readDay(date), activeStopwatchDate(), cardioRecords.where('date').equals(date).sortBy('createdAt')]))
+      return { date, status: 'ready', ...day, activeDate, cardio }
     } catch {
       return failure
     }
@@ -219,7 +220,7 @@ export async function saveWorkoutSession(
   }
 
   if (!db.isOpen()) await db.open()
-  return db.transaction('rw', [sessions, templateVersions, videoAssociations, performances], async () => {
+  return db.transaction('rw', [sessions, templateVersions, videoAssociations, performances, cardioRecords], async () => {
     const now = new Date().toISOString()
     if (scope === 'nextWeek') {
       const next = dateId(addDays(selected, 7))
@@ -245,14 +246,19 @@ export async function saveWorkoutSession(
     )
     const records = await performances.where('date').equals(date).toArray()
     const { removed, resized, lost: sets } = reconcileSets(records, snapshot)
+    const routes = await cardioRecords.where('date').equals(date).toArray()
+    const removedRoutes = routes.filter((route) => !includesCardio(snapshot, route.exerciseId))
+    const cardio = removedRoutes.map(({ id, updatedAt }) => JSON.stringify([id, updatedAt]))
     // El tiempo pertenece a la fecha y se conserva en cualquier edición del entrenamiento.
     const lostTime = snapshot.isRest && current?.stopwatch ? JSON.stringify(current.stopwatch) : undefined
     if (checks.some((id) => !options.confirmedLoss?.checks.includes(id)) ||
         sets.some((key) => !options.confirmedLoss?.sets.includes(key)) ||
+        cardio.some((key) => !options.confirmedLoss?.cardio.includes(key)) ||
         (lostTime && lostTime !== options.confirmedLoss?.stopwatch)) {
-      return { lost: { checks, sets, stopwatch: lostTime } }
+      return { lost: { checks, sets, cardio, stopwatch: lostTime } }
     }
 
+    for (const route of removedRoutes) await cardioRecords.delete(route.id)
     for (const record of removed) await performances.delete([date, record.exerciseId])
     for (const record of resized) await performances.put({ ...record, updatedAt: now })
     await sessions.put({
@@ -261,7 +267,7 @@ export async function saveWorkoutSession(
       workoutSnapshot: snapshot,
       completedIds: retained,
       ...(!snapshot.isRest && current?.stopwatch && { stopwatch: current.stopwatch }),
-      ...(scope === 'follow' && !current?.stopwatch && !current?.completedIds.length && !records.length &&
+      ...(scope === 'follow' && !current?.stopwatch && !current?.completedIds.length && !records.length && !routes.length &&
         { followsTemplate: true }),
       createdAt: current?.createdAt ?? now,
       updatedAt: now,

@@ -1,3 +1,4 @@
+import { includesCardio, type CardioRecord } from '../../cardio'
 import { ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useState } from 'react'
 import { readCopyWeek, type CopySource } from '../../db/workoutSessions'
@@ -14,6 +15,7 @@ interface CopyWorkoutDialogProps {
   workout: Workout
   completed: ReadonlySet<string>
   records: ExercisePerformance[]
+  cardio: CardioRecord[]
   replacing: boolean
   onCopy: (draft: Workout, videoFrom?: string) => void
   onClose: () => void
@@ -26,7 +28,7 @@ function startOfWeek(date: Date) {
 }
 
 export function CopyWorkoutDialog({
-  destination, workout, completed, records, replacing, onCopy, onClose,
+  destination, workout, completed, records, cardio, replacing, onCopy, onClose,
 }: CopyWorkoutDialogProps) {
   const [monday, setMonday] = useState(() => startOfWeek(localDate(destination)))
   const [exact, setExact] = useState('')
@@ -74,6 +76,9 @@ export function CopyWorkoutDialog({
           </label>
         )}
         {replacing && <p className="text-sm">La copia reemplazará el contenido del borrador.</p>}
+        {cardio.some((route) => !includesCardio(origin, route.exerciseId)) && (
+          <p className="text-sm text-accent">La copia quitará recorridos de esta fecha al guardar.</p>
+        )}
         {(lost.length > 0 || reconcileSets(records, origin).lost.length > 0) && (
           <p className="text-sm text-accent">
             Al guardar se quitarán las marcas y series de esta fecha que no sean compatibles con la copia.

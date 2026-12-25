@@ -1,4 +1,5 @@
 import Dexie from 'dexie'
+import type { CardioRecord } from '../cardio'
 import type { ExercisePerformance, WeightSettings } from '../types/performance'
 import type { Timer, TimerPreferences } from '../types/timer'
 import type { VideoAsset, VideoAssociation, VideoTarget } from '../types/video'
@@ -22,7 +23,9 @@ db.version(5).stores({
   timers: '',
 })
 db.version(6).stores({ sessions: 'date, stopwatch.status' })
+db.version(7).stores({ cardioRecords: 'id, date, [exerciseId+date], [activityType+date]' })
 
+export const cardioRecords = db.table<CardioRecord, string>('cardioRecords')
 export const timerPreferences = db.table<TimerPreferences, 'global'>('timerPreferences')
 export const exerciseRests = db.table<number, string>('exerciseRests')
 export const timers = db.table<Timer, 'active'>('timers')

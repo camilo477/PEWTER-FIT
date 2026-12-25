@@ -1,5 +1,7 @@
 import { useEffect, useState, type Ref } from 'react'
 import { Ellipsis, Pencil, Plus } from 'lucide-react'
+import { includesCardio, type CardioRecord } from '../../cardio'
+import { nativeCardio } from '../../nativeCardio'
 import { saveWorkoutSession, type SaveScope } from '../../db/workoutSessions'
 import { categories } from '../../editor/exerciseForm'
 import { applyExercise, draftError, editableValues, removeExercise, replaceGroup, restDay } from '../../editor/workoutDraft'
@@ -29,24 +31,25 @@ interface WorkoutEditorProps {
   workout: Workout
   completed: ReadonlySet<string>
   records: ExercisePerformance[]
+  cardio: CardioRecord[]
   hasStopwatch: boolean
   plan?: WeeklyPlan
   retryRead: () => void
   onClose: () => void
 }
 
-export function WorkoutEditor({ date, workout, completed, records, hasStopwatch, plan, retryRead, onClose, cancelRef }: WorkoutEditorProps) {
+export function WorkoutEditor({ date, workout, completed, records, cardio, hasStopwatch, plan, retryRead, onClose, cancelRef }: WorkoutEditorProps) {
   const selected = localDate(date)
   const [draft, setDraft] = useState(() => structuredClone(workout))
   const [copyVideoFrom, setCopyVideoFrom] = useState<string>()
   const [recovering, setRecovering] = useState(false)
   const [dialog, setDialog] = useState<EditorDialog | undefined>(workout.isRest ? { type: 'options' } : undefined)
   const [saving, setSaving] = useState(false)
-  const [saveFailed, setSaveFailed] = useState(false)
+  const [saveError, setSaveError] = useState<string>()
   const { groups } = draft
   const details = workoutDetails(draft)
   const dirty = recovering || editableValues(draft) !== editableValues(workout)
-  const hasProgress = completed.size > 0 || records.length > 0 || hasStopwatch
+  const hasProgress = completed.size > 0 || records.length > 0 || cardio.length > 0 || hasStopwatch
   const missing = !draft.isRest && categories.find((id) => !groups.some((group) => group.id === id))
   const error = draftError(draft)
   const cancelAction = workout.isRest && !dirty ? onClose : closeDialog
@@ -69,7 +72,7 @@ export function WorkoutEditor({ date, workout, completed, records, hasStopwatch,
   function updateDraft(next: Workout) {
     setDraft(next)
     setRecovering(false)
-    setSaveFailed(false)
+    setSaveError(undefined)
     closeDialog()
   }
 
@@ -101,8 +104,18 @@ export function WorkoutEditor({ date, workout, completed, records, hasStopwatch,
   async function save(scope: SaveScope, confirmedLoss?: ProgressLoss) {
     if (saving || error || !plan) return
     setSaving(true)
-    setSaveFailed(false)
+    setSaveError(undefined)
     try {
+      if (nativeCardio && scope !== 'nextWeek') {
+        const { route } = await nativeCardio.getTrackingState()
+        if (route?.date === date && !includesCardio(draft, route.exerciseId)) {
+          closeDialog()
+          setSaveError('Finaliza y revisa el recorrido antes de quitar su ejercicio.')
+          setSaving(false)
+          return
+        }
+        if (route?.date === date && scope === 'follow') scope = 'date'
+      }
       const result = await saveWorkoutSession(date, draft, scope, { copyVideoFrom, confirmedLoss })
       if (result) {
         setDialog({ type: 'loss', scope, lost: result.lost })
@@ -112,7 +125,7 @@ export function WorkoutEditor({ date, workout, completed, records, hasStopwatch,
       }
     } catch {
       closeDialog()
-      setSaveFailed(true)
+      setSaveError('No se pudo guardar. Tu borrador sigue aquí. Inténtalo de nuevo.')
       setSaving(false)
     }
   }
@@ -168,9 +181,9 @@ export function WorkoutEditor({ date, workout, completed, records, hasStopwatch,
           No se pudo consultar la rutina semanal.
           <button className="min-h-11 text-accent" onClick={retryRead}>Reintentar</button>
         </div>
-      ) : ((error && groups.length > 0) || saveFailed) && (
+      ) : ((error && groups.length > 0) || saveError) && (
         <p role="alert" className="sticky bottom-(--nav-space) bg-canvas py-3 text-center text-sm text-accent">
-          {error ?? 'No se pudo guardar. Tu borrador sigue aquí. Inténtalo de nuevo.'}
+          {error ?? saveError}
         </p>
       )}
       <footer className="bottom-nav fixed inset-x-0 bottom-0 border-t border-divider">
@@ -216,6 +229,7 @@ export function WorkoutEditor({ date, workout, completed, records, hasStopwatch,
           workout={workout}
           completed={completed}
           records={records}
+          cardio={cardio}
           replacing={dirty || !draft.isRest}
           onCopy={replaceDraft}
           onClose={cancelAction}
@@ -235,6 +249,7 @@ export function WorkoutEditor({ date, workout, completed, records, hasStopwatch,
               {hasStopwatch
                 ? 'Guardar el descanso eliminará el tiempo, las marcas y las series de esta fecha.'
                 : 'Guardar el descanso eliminará las marcas y las series de esta fecha.'}{' '}
+              {cardio.length > 0 && 'También se quitarán los recorridos registrados. '}
               {plan?.nextEffectiveFrom === dateId(addDays(selected, 7))
                 ? 'La próxima semana ya tiene un cambio programado.'
                 : 'Para conservar el progreso, elige «Desde la próxima semana» al guardar.'}
@@ -257,6 +272,9 @@ export function WorkoutEditor({ date, workout, completed, records, hasStopwatch,
             )}
             {dialog.lost.sets.length > 0 && (
               <p>{dialog.lost.sets.length === 1 ? '1 serie' : `${dialog.lost.sets.length} series`} con sus valores registrados.</p>
+            )}
+            {dialog.lost.cardio.length > 0 && (
+              <p>{dialog.lost.cardio.length === 1 ? '1 recorrido' : `${dialog.lost.cardio.length} recorridos`} con distancia y duración.</p>
             )}
             {dialog.lost.stopwatch && <p>El tiempo del cronómetro de este entrenamiento.</p>}
             <p className="text-muted">Las demás fechas conservarán su progreso.</p>

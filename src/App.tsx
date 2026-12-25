@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react'
 import { BottomNavigation, destinations, type Destination } from './components/BottomNavigation'
+import { CardioProvider, RouteNotice } from './components/cardio/CardioProvider'
 import { WorkoutEditor } from './components/editor/WorkoutEditor'
 import { TimerBar } from './components/timers/TimerBar'
 import { useAndroidBack } from './hooks/useAndroidBack'
@@ -56,7 +57,7 @@ export function App() {
   })
 
   return (
-    <>
+    <CardioProvider onOpen={(id) => { if (!editing && (screen !== 'today' || date !== id)) openWorkout(id) }}>
       {editing ? (
         <WorkoutEditor
           cancelRef={cancelEditor}
@@ -64,6 +65,7 @@ export function App() {
           workout={editing.workout}
           completed={session.completed}
           records={session.records}
+          cardio={session.cardio}
           hasStopwatch={!!session.stopwatch}
           plan={session.plan}
           retryRead={session.retryRead}
@@ -72,6 +74,7 @@ export function App() {
       ) : (
         <>
           <main className="page-width">
+            <RouteNotice date={screen === 'today' ? date : undefined} />
             {screen === 'calendar' ? (
               <CalendarScreen today={today} selected={selected} onSelect={setCalendarDate} onOpen={openWorkout} />
             ) : screen === 'progress' ? (
@@ -98,6 +101,6 @@ export function App() {
       <TimerBar date={screen === 'calendar' ? selected : screen === 'today' ? date : undefined}
         onConfirm={confirmTime} unavailableTimer={unavailableTimer}
         blocked={blocked || !!editing} />
-    </>
+    </CardioProvider>
   )
 }

@@ -53,6 +53,7 @@ export function TodayScreen({ date, today, session, onSelect, onEdit }: TodayScr
               date={date}
               groups={workout.groups}
               records={records}
+              cardio={session.cardio}
               completed={completed}
               onToggle={toggleChecks}
               onRecord={recordSet}

@@ -111,3 +111,12 @@ google-services.json
 /android/app/src/main/assets/capacitor.*.json
 /android/capacitor-cordova-android-plugins/
 /android/app/src/main/res/xml/config.xml
+
+# Registros de ubicación y datos de pruebas locales
+gps-data/
+*.kml
+*.kmz
+*.geojson
+*.nmea
+*.gps
+cardio-tracking.xml

@@ -19,7 +19,7 @@ la plantilla semanal.
 - [x] 06. Calendario mensual e historial de entrenamientos.
 - [x] 07A. Evolución de fuerza y pesos levantados.
 - [x] 07B.1. Integración Android mediante Capacitor y APK.
-- [ ] 07B.2. GPS nativo y seguimiento en segundo plano.
+- [x] 07B.2. GPS nativo y seguimiento en segundo plano en Android, con registro manual en web y Android.
 - [ ] 07B.3. Historial y evolución de cardio.
 - [ ] 07C. Seguimiento de flexibilidad.
 - [ ] 07D. Altura, peso corporal y cintura.

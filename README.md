@@ -20,6 +20,31 @@ y la marca indica si se completó toda la rutina.
 La barra inferior permite consultar **Calendario** y **Progreso**, o regresar
 a la fecha actual con **Hoy**.
 
+## Recorridos de cardio
+
+En **Hoy**, toca el nombre de un ejercicio de **Cardio** o **Regreso**
+medido por distancia, duración total o marca simple. El círculo sigue
+permitiendo completar el ejercicio sin registrar un recorrido.
+
+- En Android, elige **Caminar** o **Trotar** y pulsa **Iniciar recorrido**.
+  Espera la indicación de señal GPS. Puedes pausar, reanudar y finalizar
+  desde el ejercicio o la notificación. Al reanudar se toma una nueva
+  posición de referencia. El tiempo y la distancia de la pausa quedan fuera.
+- Al finalizar, revisa la distancia, la duración y el ritmo medio por km.
+  El ritmo aparece a partir de 10 metros. **Guardar recorrido** marca el
+  ejercicio de la fecha de inicio. **Descartar** requiere confirmación.
+  Si terminas desde la notificación, vuelve a la app para revisar el
+  resultado antes de iniciar otro.
+- Tanto en la web como en Android, **Registrar manualmente** permite
+  introducir la actividad, los kilómetros (por ejemplo, `1,5` o `1.5`),
+  los minutos y los segundos. Usa el lápiz para corregir un recorrido.
+  Puedes registrar varios el mismo día, incluso en el mismo ejercicio.
+
+Cada recorrido es independiente del cronómetro general y los temporizadores.
+La distancia programada es solo una referencia. Los resultados permanecen
+en la fecha original al copiar rutinas. El editor pide confirmación si un
+cambio quita recorridos y protege los que están activos o pendientes.
+
 ## Progreso de fuerza
 
 En **Hoy**, abre el ejercicio, escribe el peso y las repeticiones o segundos
@@ -54,7 +79,7 @@ actual y el fondo destaca el día seleccionado.
 - **Completado** indica que todos los ejercicios están marcados, ya sea
   directamente o mediante sus series.
 - **Parcial** indica que quedan ejercicios pendientes y hay marcas, series
-  confirmadas o tiempo de entrenamiento. Finalizar el cronómetro conserva
+  confirmadas, recorridos o tiempo de entrenamiento. Finalizar el cronómetro conserva
   el progreso real.
 - **Sin registro** aparece en entrenamientos pasados sin actividad a partir
   del primer registro real. Editar la planificación o escribir valores de
@@ -179,7 +204,7 @@ Ponle un nombre y agrega al menos un ejercicio antes de guardar.
 
 Para descansar un día de entrenamiento, selecciona **Convertir en descanso**
 en el editor. Revisa el borrador y elige el alcance al guardar. Si ya tienes
-marcas, series o tiempo registrado, **Desde la próxima semana** conserva la sesión actual y su progreso.
+marcas, series, recorridos o tiempo registrado, **Desde la próxima semana** conserva la sesión actual y su progreso.
 Si ya hay una versión programada para esa misma semana, se respeta.
 
 ### Copiar un entrenamiento
@@ -200,7 +225,7 @@ de guardar.
 - **Recuperar rutina habitual** carga la plantilla semanal vigente en esa
   fecha. Para deshacer una excepción, elige **Solo esta fecha** después de
   recuperarla. Si no hay progreso, la fecha volverá a seguir la plantilla
-  hasta la primera marca, el registro de una serie o el inicio del cronómetro.
+  hasta la primera marca, el registro de una serie, un recorrido o el inicio del cronómetro.
 - **Restaurar rutina original** recupera el entrenamiento completo o el
   descanso predeterminado del día. Puedes guardarlo para una fecha o como
   una nueva versión semanal.
@@ -231,7 +256,7 @@ semanales, los resultados por fecha y ejercicio, las preferencias de carga,
 descanso y avisos y el temporizador activo. La cuenta se guarda al cambiar
 de estado y queda fuera de las plantillas y copias de rutina.
 Abrir el registro no crea una sesión. La rutina de una fecha queda fijada al
-iniciar el cronómetro, marcar un ejercicio o introducir el primer valor.
+iniciar el cronómetro o un recorrido, marcar un ejercicio o introducir el primer valor.
 El cronómetro se guarda con la sesión al iniciar, pausar, reanudar y finalizar.
 Desmarcar todos los ejercicios conserva la sesión.
 
@@ -288,6 +313,40 @@ teléfono. Puedes entrenar sin conexión y con el computador apagado.
 YouTube requiere internet. La reproducción de archivos locales depende de
 los formatos que admita el dispositivo. Los avisos de temporizadores pueden
 retrasarse si Android suspende la aplicación.
+
+### GPS, permisos y privacidad
+
+El [plugin local de Capacitor](https://capacitorjs.com/docs/v8/android/custom-code)
+`CardioPlugin` inicia `CardioService` por petición del usuario con la app visible.
+Este [servicio de primer plano de ubicación](https://developer.android.com/develop/background-work/services/fgs/service-types#location)
+usa `FOREGROUND_SERVICE` y `FOREGROUND_SERVICE_LOCATION`. Solicita ubicación
+aproximada y precisa juntas (`ACCESS_COARSE_LOCATION` y `ACCESS_FINE_LOCATION`).
+Los trayectos cortos requieren ubicación precisa. Si solo concedes la aproximada,
+puedes abrir los ajustes o registrar manualmente. La app no solicita
+`ACCESS_BACKGROUND_LOCATION`. En Android 13 y posteriores, `POST_NOTIFICATIONS`
+permite mostrar los controles en la notificación. Si la desactivas, utiliza
+los controles de la app. La web solo ofrece el registro manual.
+
+El servicio utiliza `LocationManager.GPS_PROVIDER`, `Location.distanceTo()`
+y el reloj monotónico de Android. Solicita posiciones cada tres segundos
+y filtra ruido, saltos y lecturas antiguas o imprecisas. La señal puede
+degradarse bajo techo o entre edificios. Una pérdida prolongada de señal
+puede reducir la distancia medida. El tiempo sigue corriendo hasta que
+pauses o finalices el recorrido.
+
+La posición de referencia solo vive en memoria. Los datos de recuperación
+en preferencias privadas de Android contienen identificadores, actividad,
+estado, distancia y tiempos. No se almacenan coordenadas ni se envían a
+servidores. Al guardar, Dexie registra el resultado en `cardioRecords`
+de `PewterFitDB` (versión 7) y actualiza la sesión en una sola transacción.
+El identificador evita duplicados si se interrumpe la confirmación nativa.
+El resultado queda pendiente hasta que se guarde o se confirme su descarte.
+
+El servicio toma las mediciones independientemente del WebView. Si Android
+termina el proceso o se revoca el permiso, al volver se puede revisar el
+último registro parcial disponible. El GPS no se reinicia automáticamente.
+La precisión y la continuidad con la pantalla bloqueada requieren una prueba
+en el teléfono.
 
 ### Entorno de compilación
 

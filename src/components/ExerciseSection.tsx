@@ -1,5 +1,8 @@
 import { Activity, Dumbbell, Footprints, HeartPulse, PersonStanding } from 'lucide-react'
-import { useState } from 'react'
+import { useEffect, useState } from 'react'
+import { canRecordCardio, type CardioRecord } from '../cardio'
+import { CardioPanel } from './cardio/CardioPanel'
+import { useRouteFocus } from './cardio/CardioProvider'
 import { checkIds, exerciseDetails } from '../exercises'
 import { canTrack } from '../performance'
 import type { ExercisePerformance, SetAction, SetExercise } from '../types/performance'
@@ -20,6 +23,7 @@ interface ExerciseListProps {
   date: string
   groups: ExerciseGroup[]
   records: ExercisePerformance[]
+  cardio: CardioRecord[]
   completed: ReadonlySet<string>
   onToggle: (ids: string[]) => void
   onRecord: (exercise: SetExercise, action: SetAction) => void
@@ -39,8 +43,18 @@ export function GroupHeading({ group }: { group: ExerciseGroup }) {
   )
 }
 
-export function ExerciseList({ date, groups, records, completed, onToggle, onRecord }: ExerciseListProps) {
+export function ExerciseList({ date, groups, records, cardio, completed, onToggle, onRecord }: ExerciseListProps) {
   const [open, setOpen] = useState<string>()
+
+  const focus = useRouteFocus()
+  useEffect(() => {
+    if (focus?.date !== date) return
+    setOpen(focus.exerciseId)
+    const frame = requestAnimationFrame(() => {
+      document.getElementById(`sets-${focus.exerciseId}`)?.parentElement?.scrollIntoView({ block: 'center' })
+    })
+    return () => cancelAnimationFrame(frame)
+  }, [date, focus])
 
   return groups.map((group) => (
     <section key={group.id} aria-labelledby={group.id}>
@@ -50,6 +64,7 @@ export function ExerciseList({ date, groups, records, completed, onToggle, onRec
           const ids = checkIds(exercise)
           const checked = ids.every((id) => completed.has(id))
           const trackable = canTrack(exercise)
+          const route = canRecordCardio(exercise)
           const expanded = open === exercise.id
           const record = records.find((item) => item.exerciseId === exercise.id)
           const done = record?.sets.filter((set) => set.completed).length ?? 0
@@ -67,8 +82,11 @@ export function ExerciseList({ date, groups, records, completed, onToggle, onRec
                 checked={checked}
                 onToggle={() => onToggle(ids)}
                 expanded={expanded}
-                onExpand={trackable ? () => setOpen(expanded ? undefined : exercise.id) : undefined}
+                onExpand={trackable || route ? () => setOpen(expanded ? undefined : exercise.id) : undefined}
               />
+              {route && expanded && (
+                <CardioPanel date={date} exercise={exercise} records={cardio.filter((item) => item.exerciseId === exercise.id)} />
+              )}
               {trackable && expanded && (
                 <SetPanel
                   date={date}

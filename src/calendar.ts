@@ -10,6 +10,7 @@ export interface CalendarDay {
   count: number
   total: number
   completedSets: number
+  hasCardio: boolean
 }
 
 export const statusLabels = {
@@ -44,7 +45,7 @@ export function dayStatus(day: CalendarDay, today: string, trackingStart: string
   if (day.isRest) return 'rest'
   if (day.date > today) return 'planned'
   if (day.total > 0 && day.count === day.total) return 'complete'
-  if (day.count || day.completedSets || hasRecordedTime(day.stopwatch)) return 'partial'
+  if (day.count || day.completedSets || day.hasCardio || hasRecordedTime(day.stopwatch)) return 'partial'
   if (day.date === today) return 'pending'
   return trackingStart && day.date >= trackingStart ? 'missing' : 'planned'
 }

@@ -87,6 +87,7 @@ export function useWorkoutSession(date: string, observing: boolean) {
     savingProgress,
     ...progress,
     records,
+    cardio: ready ? current.cardio : [],
     confirmTime,
     unavailableTimer,
     recordSet,
