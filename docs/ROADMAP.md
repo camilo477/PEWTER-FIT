@@ -25,6 +25,29 @@ la plantilla semanal.
 - [x] 07D. Evolución corporal con altura editable, peso y perímetro de cintura.
 - [x] 08A. Exportación y restauración de datos mediante JSON local en web y Android.
 - [x] 08B. Exportación de vídeos locales en ZIP y restauración aditiva con recuperación automática de las asociaciones del JSON.
-- [ ] 08C. PWA y funcionamiento offline de la web (opcional, aplazada).
+- [ ] 08C. PWA y funcionamiento offline de la web (opcional, aplazada indefinidamente).
 - [x] 09A. Pulido visual y usabilidad.
-- [ ] 09B. Correcciones tras uso real y preparación de versión estable.
+- [x] 09A.1. Firma definitiva y generación verificada de la APK Release.
+- [x] 09B. Revisión técnica y entrega de Pewter Fit 1.0.0 para uso personal.
+
+## Cierre de la versión 1.0.0
+
+La primera Release tiene `versionCode` 2. Se verificaron la compilación web,
+la APK no depurable, su identificador y la firma. Las comprobaciones de
+persistencia y restauración JSON y ZIP usaron un navegador aislado.
+Se simularon las posiciones GPS y las respuestas de ADB para comprobar
+la protección ante firmas incompatibles.
+
+### Comprobaciones pendientes en el Samsung Galaxy S23 FE
+
+No había un dispositivo conectado por ADB durante la entrega.
+
+- Instalar la Release y abrirla sin conexión. Si hay una versión debug,
+  [respaldar y verificar los datos antes de sustituirla](../README.md#instalar-la-versión-personal-en-android).
+- Comprobar el selector de archivos Android, la restauración de datos y
+  vídeos, la reproducción local y la persistencia al cerrar y volver a abrir.
+- Comprobar los permisos de ubicación, el recorrido real con pantalla bloqueada,
+  los controles de la notificación y los avisos de temporizadores al volver.
+
+El desarrollo inicial queda cerrado. Cualquier corrección o mejora posterior
+requiere una petición expresa del propietario.

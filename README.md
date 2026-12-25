@@ -1,8 +1,34 @@
-# Pewter Fit
+# Pewter Fit 1.0.0
 
 Aplicación personal de entrenamiento de fuerza, cardio y movilidad para
 web y Android. Ambas versiones comparten el mismo frontend React. La rutina
-se repite cada semana de forma indefinida, con descanso el sábado y el domingo.
+se repite cada semana de forma indefinida, con descanso el sábado y el domingo
+de forma predeterminada.
+
+Puedes personalizar cada sesión o la planificación semanal, marcar ejercicios,
+registrar series, usar vídeos, descansos y cronómetros, y consultar el calendario
+y la evolución de fuerza, cardio, flexibilidad y medidas corporales. Android
+también permite medir recorridos con GPS. Los datos se guardan localmente y
+puedes trasladarlos mediante [copias JSON y ZIP](#copias-de-seguridad).
+
+## Instalar la versión personal en Android
+
+La primera Release es `PewterFit-1.0.0.apk` (código 2). Copia el instalador
+de `releases/` al teléfono por USB y ábrelo desde el gestor de archivos.
+Si Android pide permiso para instalar desde esa fuente, concédelo solo
+para esta instalación. El instalador y las claves quedan fuera de Git.
+
+**Si ya utilizas la versión de pruebas**, su firma debug es distinta.
+Antes de sustituirla, exporta los datos JSON y los vídeos disponibles en ZIP
+desde **Hoy → Configuración → Copias de seguridad**. Copia los archivos al PC
+y comprueba su restauración en un perfil de navegador vacío. Verifica el
+historial y que los vídeos se reproduzcan. Conserva la instalación anterior
+si falta algo. Desinstalarla borra sus datos privados.
+
+Solo después de comprobar las copias, si decides hacer el cambio de firma,
+retira manualmente la versión debug, instala la Release y restaura primero
+el JSON y después el ZIP. Las siguientes actualizaciones Release se instalan
+directamente sobre la versión anterior.
 
 ## Uso
 
@@ -430,6 +456,8 @@ Usa siempre <http://127.0.0.1:5173/>. IndexedDB separa los datos por origen,
 por lo que `localhost` u otro puerto tendrían un almacenamiento distinto.
 Si el servidor del proyecto ya está activo, utiliza esa misma dirección.
 Si el puerto está ocupado, Vite informa del conflicto y no cambia de puerto.
+Para abrir la web necesitas el servidor local. La PWA queda aplazada
+indefinidamente. La APK lleva los recursos web integrados.
 
 ## Compilación web
 
@@ -495,35 +523,75 @@ en el teléfono.
 - Android Studio Otter 2025.2.1 o posterior para abrir el proyecto en
   el IDE. La compilación desde la terminal utiliza el SDK y el JDK.
 
-### Generar e instalar
+### Generar y actualizar la Release
 
-Después de `npm ci`, ejecuta desde la raíz en Ubuntu el comando que necesites.
-La primera compilación requiere internet para descargar las dependencias.
+Desde la raíz del proyecto en Ubuntu, con el entorno anterior y la firma
+original disponible, ejecuta estos comandos. La primera compilación necesita
+internet para obtener las dependencias.
 
-| Comando | Resultado |
-| --- | --- |
-| `npm run android:sync` | Compila la web y sincroniza los recursos y plugins con Capacitor. |
-| `npm run android:apk` | Sincroniza, ejecuta `assembleDebug` y copia la APK en `releases/PewterFit-debug.apk`. |
-| `npm run android:open` | Abre el proyecto en Android Studio. Si el ejecutable está fuera del PATH, puedes indicar su ruta con `CAPACITOR_ANDROID_STUDIO_PATH`. |
-| `npm run android:install` | Genera la APK y la instala o actualiza con `adb install -r` en el dispositivo autorizado. |
+```bash
+npm ci
+npm run android:release
+```
 
-Gradle conserva el original en `android/app/build/outputs/apk/debug/app-debug.apk`.
-Para instalar manualmente, copia la APK de `releases/` al teléfono y ábrela
-allí. Para usar adb, habilita la depuración USB y autoriza el computador.
-Si hay varios dispositivos, consulta `adb devices` y usa
-`npm run android:install -- SERIAL` con el identificador elegido.
+El proceso compila TypeScript y Vite, sincroniza Capacitor, ejecuta
+`assembleRelease` y verifica el certificado con `apksigner`. Comprueba con
+`aapt` el identificador, la versión y que la APK no sea depurable. Conserva
+el original en `android/app/build/outputs/apk/release/app-release.apk` y
+copia el instalador verificado a `releases/PewterFit-1.0.0.apk`.
 
-### Actualizaciones y datos
+Para instalar por USB, autoriza el computador en el teléfono y ejecuta
+`npm run android:install:release`. El comando genera y verifica la APK,
+comprueba la firma de la instalación existente y, si es compatible o no hay
+instalación, utiliza `adb install -r` y abre la aplicación. Si hay varios
+dispositivos, usa `adb devices` y `npm run android:install:release -- SERIAL`.
+Una firma incompatible detiene el proceso. Nunca se desinstala automáticamente.
 
-Para actualizar, instala la nueva APK sobre la anterior con el mismo
-identificador `lat.camiska.pewterfit` y la misma firma. Conserva en privado
-la clave debug, normalmente en `~/.android/debug.keystore`. Si la firma
-no coincide, recupera la clave original antes de volver a compilar.
-Desinstalar o borrar los datos puede eliminar el historial y los vídeos.
+Para una versión posterior, actualiza la versión de npm y su lockfile
+(por ejemplo, `npm version patch --no-git-tag-version`). Gradle lee
+`versionName` de `package.json`. Incrementa también `versionCode` en
+`android/app/build.gradle` por encima de todos los códigos anteriores.
+Mantén `lat.camiska.pewterfit` y la [misma firma de Android](https://developer.android.com/studio/publish/app-signing).
+Haz una copia de seguridad antes de actualizar y conserva los datos de la aplicación.
 
 El WebView utiliza IndexedDB en el origen interno estable `https://localhost`.
 Capacitor sirve los recursos dentro de la aplicación. La web del computador
 y Android mantienen bases de datos independientes, sin sincronización.
 Los datos y vídeos personales quedan fuera del APK.
+
+### Respaldo y recuperación de la firma
+
+La Release utiliza el alias `pewterfit` y una clave RSA de 4096 bits.
+La huella SHA-256 pública del certificado se conserva en
+[`android/release-cert.sha256`](android/release-cert.sha256).
+Gradle rechaza una clave distinta o unas credenciales ausentes.
+
+Respalda juntos los dos archivos originales en un medio externo cifrado,
+desconectado y bajo tu control. Guarda la contraseña del medio por separado
+en un gestor de contraseñas. Comprueba que puedes leer la copia cifrada.
+
+- `~/.android/pewter-fit/pewter-fit-release.jks` contiene la clave privada.
+- `~/.android/pewter-fit/signing.properties` contiene las dos contraseñas.
+
+Las copias JSON y ZIP de la aplicación no incluyen la firma. No subas estos
+archivos a Git ni muestres las contraseñas en comandos o registros.
+
+Al cambiar de equipo o reinstalar Linux, recupera el repositorio y las
+herramientas indicadas arriba. Crea el directorio con permisos `700` y
+restaura ambos archivos desde el medio cifrado con permisos `600`, bajo
+tu usuario. Conserva los nombres y rutas originales, sin sobrescribir
+archivos que ya existan. Ejecuta `npm ci` y `npm run android:release`
+para comprobar la identidad antes de actualizar. Si falta la clave o sus
+contraseñas, recupera el respaldo original. Una clave nueva con el mismo
+alias no permite actualizar la instalación existente.
+
+### Comandos de desarrollo
+
+| Comando | Resultado |
+| --- | --- |
+| `npm run android:sync` | Compila la web y sincroniza los recursos y plugins con Capacitor. |
+| `npm run android:apk` | Genera la APK de pruebas en `releases/PewterFit-debug.apk`. |
+| `npm run android:open` | Abre Android Studio. Puedes indicar su ruta con `CAPACITOR_ANDROID_STUDIO_PATH`. |
+| `npm run android:install` | Instala la APK debug mediante ADB en un dispositivo de pruebas compatible. |
 
 Consulta las [fases del proyecto](docs/ROADMAP.md).

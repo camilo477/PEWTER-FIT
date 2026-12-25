@@ -1,5 +1,16 @@
 apply plugin: 'com.android.application'
 
+def appVersion = new groovy.json.JsonSlurper().parse(rootProject.file('../package.json')).version
+def signingDir = new File(System.getProperty('user.home'), '.android/pewter-fit')
+def releaseStore = new File(signingDir, 'pewter-fit-release.jks')
+def signingFile = new File(signingDir, 'signing.properties')
+def credentials = new Properties()
+if (signingFile.isFile() && signingFile.canRead()) {
+    signingFile.withInputStream { credentials.load(it) }
+}
+def releaseAlias = 'pewterfit'
+def fingerprint = rootProject.file('release-cert.sha256')
+
 android {
     namespace = "lat.camiska.pewterfit"
     compileSdk = rootProject.ext.compileSdkVersion
@@ -7,20 +18,60 @@ android {
         applicationId "lat.camiska.pewterfit"
         minSdkVersion rootProject.ext.minSdkVersion
         targetSdkVersion rootProject.ext.targetSdkVersion
-        versionCode 1
-        versionName "0.1.0"
+        versionCode 2
+        versionName appVersion
         aaptOptions {
              // Files and dirs to omit from the packaged assets dir, modified to accommodate modern web apps.
              // Default: https://android.googlesource.com/platform/frameworks/base/+/282e181b58cf72b6ca770dc7ca5f91f135444502/tools/aapt/AaptAssets.cpp#61
             ignoreAssetsPattern = '!.svn:!.git:!.ds_store:!*.scc:.*:!CVS:!thumbs.db:!picasa.ini:!*~'
         }
     }
+    signingConfigs {
+        release {
+            storeFile releaseStore
+            storeType 'JKS'
+            keyAlias releaseAlias
+            storePassword credentials.getProperty('storePassword')
+            keyPassword credentials.getProperty('keyPassword')
+        }
+    }
     buildTypes {
         release {
+            signingConfig signingConfigs.release
+            debuggable false
             minifyEnabled false
             proguardFiles getDefaultProguardFile('proguard-android.txt'), 'proguard-rules.pro'
         }
     }
+}
+
+// Validar también cuando Gradle pueda reutilizar una compilación anterior.
+def verifyReleaseKey = tasks.register('verifyReleaseKey') {
+    doLast {
+        if (!releaseStore.isFile() || !credentials.storePassword || !credentials.keyPassword) {
+            throw new GradleException('Falta la firma Release. Recupera los dos archivos de ~/.android/pewter-fit/.')
+        }
+        try {
+            def store = java.security.KeyStore.getInstance('JKS')
+            releaseStore.withInputStream { store.load(it, credentials.storePassword.toCharArray()) }
+            def key = store.getKey(releaseAlias, credentials.keyPassword.toCharArray())
+            def cert = store.getCertificate(releaseAlias)
+            if (!(key instanceof java.security.PrivateKey) || !cert) {
+                throw new GradleException('No se encontró la clave privada Release de Pewter Fit.')
+            }
+            cert.checkValidity()
+            def digest = java.security.MessageDigest.getInstance('SHA-256').digest(cert.encoded).encodeHex().toString()
+            if (digest != fingerprint.text.trim()) {
+                throw new GradleException('El certificado no corresponde a la firma Release original de Pewter Fit.')
+            }
+        } catch (java.security.GeneralSecurityException | IOException error) {
+            throw new GradleException('No se pudo validar la clave Release. Revisa el almacén y las credenciales originales.')
+        }
+    }
+}
+
+tasks.configureEach {
+    if (name == 'preReleaseBuild' || name == 'validateSigningRelease') dependsOn(verifyReleaseKey)
 }
 
 repositories {

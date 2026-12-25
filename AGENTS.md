@@ -1,14 +1,19 @@
 # Reglas de desarrollo de Pewter Fit
 
 - El propietario no programará manualmente. Codex es responsable de la implementación completa.
-- Trabajar por fases pequeñas e independientes. No implementar fases futuras sin autorización.
+- El desarrollo inicial se cerró con la Release 1.0.0. Trabajar únicamente en las correcciones o mejoras solicitadas expresamente por el propietario. La PWA queda aplazada indefinidamente.
 - Mantener el diseño visual aprobado, el minimalismo y la experiencia mobile-first.
 - Utilizar React, TypeScript, Vite y Tailwind CSS.
 - Mantener un único frontend React y la misma lógica para web y Android con Capacitor. Preservar la compatibilidad de ambos entornos.
 - Mantener estables el identificador Android `lat.camiska.pewterfit`, el origen interno `https://localhost` y la identidad de firma para las actualizaciones.
+- Preservar IndexedDB, `PewterFitDB`, el historial, las copias de cada sesión, los identificadores y sus relaciones con los vídeos. Usar migraciones versionadas y compatibles cuando sean necesarias. Nunca reinicializar los datos para resolver errores.
+- Para uso personal generar la APK con `npm run android:release`. Reservar debug para pruebas. Antes de cada nueva entrega incrementar `versionCode` en `android/app/build.gradle` (1.0.0 usó el 2) y actualizar la versión de npm y el lockfile. Gradle obtiene `versionName` de `package.json`.
+- Verificar la firma Release con `apksigner` y la huella pública de `android/release-cert.sha256`. Conservar el alias `pewterfit`. Si falta la firma original o no coincide, detener la entrega y recuperar el respaldo privado. Nunca sustituir la clave, cambiar la huella para aceptar otra firma ni usar debug como alternativa.
+- Mantener el JKS y `signing.properties` en `~/.android/pewter-fit/` fuera del repositorio, con permisos 700 para el directorio y 600 para los archivos. No exponer contraseñas en argumentos, chat, historial o registros. Solo hacer respaldos privados cifrados.
 - No borrar datos del dispositivo ni desinstalar automáticamente la aplicación. Si la firma no coincide, informar y conservar la instalación actual.
+- Para actualizar un dispositivo autorizado, usar `npm run android:install:release` o comprobar la firma instalada antes de `adb install -r`. No forzar una sustitución ni borrar datos para resolver incompatibilidades.
 - No subir APK, claves de firma, secretos ni configuraciones locales del SDK al repositorio.
-- Reutilizar las herramientas y entornos existentes. En las fases funcionales que requieran revisión en Android, generar una APK actualizada con `npm run android:apk` y hacer comprobaciones proporcionadas.
+- Reutilizar las herramientas y entornos existentes. Hacer comprobaciones proporcionadas con datos aislados y distinguir las simulaciones de las pruebas físicas.
 - Evitar dependencias y abstracciones innecesarias.
 - Mantener actualizado `docs/ROADMAP.md` y conservar un `.gitignore` completo y seguro.
 - Nunca subir información personal, secretos, dependencias, compilaciones ni datos locales de entrenamiento.

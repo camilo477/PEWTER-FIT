@@ -98,9 +98,16 @@ backup/
 *.apks
 *.jks
 *.keystore
+*.jks.*
+*.keystore.*
+*.pkcs12
 local.properties
 key.properties
 signing.properties
+*signing*.properties*
+*keystore*.properties*
+keystore/
+credentials/
 google-services.json
 .gradle/
 .android/
