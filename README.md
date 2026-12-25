@@ -10,11 +10,30 @@ para consultarlo o usa las flechas para cambiar de semana conservando el día
 de la semana. Pulsa **Hoy** para volver a la fecha actual.
 
 Toca el nombre o el círculo de un ejercicio para marcarlo o desmarcarlo.
-La flexibilidad tiene una sola marca en todas las fechas y dura 15 minutos,
-o 30 los miércoles. En sesiones antiguas se conservan los datos originales
+La flexibilidad tiene una sola marca y su duración predeterminada es de
+15 minutos, o 30 los miércoles. En sesiones antiguas se conservan los datos originales
 y la marca indica si se completó toda la rutina.
 
 Calendario y Progreso siguen deshabilitados.
+
+## Editar una sesión
+
+Selecciona una fecha con entrenamiento, abre los tres puntos junto al nombre
+de la rutina y elige **Editar entrenamiento**. Los cambios se aplican solo a
+esa fecha. La plantilla semanal y los demás días se conservan.
+
+- Toca un ejercicio para cambiar su nombre, categoría o medición. Puedes
+  elegir repeticiones, tiempo por serie, duración total, distancia en
+  kilómetros (con coma o punto) o una marca simple.
+- Usa **Agregar ejercicio** en un grupo o **Agregar en otra categoría**.
+  Para quitar un ejercicio, toca la papelera y confirma. Debe quedar al menos uno.
+- Arrastra el control de puntos para ordenar los ejercicios del grupo.
+  Con el teclado, enfoca el control, pulsa Espacio, usa las flechas arriba
+  o abajo y vuelve a pulsar Espacio para soltar.
+
+**Guardar cambios** guarda el borrador y conserva las marcas de los ejercicios
+que siguen en la sesión. **Cancelar** permite descartar las modificaciones.
+Editar o quitar un ejercicio de la sesión mantiene sus vídeos guardados.
 
 ## Vídeos opcionales
 
@@ -37,10 +56,10 @@ elimina esa copia del navegador y el archivo original sigue en tu dispositivo.
 
 ## Guardado local
 
-La primera marca de cada fecha guarda una copia de la rutina y sus ejercicios
-en IndexedDB mediante Dexie.js. Cada cambio se guarda automáticamente. Aunque
-desmarques todos los ejercicios, la sesión conserva la rutina original.
-Consultar una fecha no crea una sesión.
+La primera marca o el primer guardado del editor crea una copia de la rutina
+para esa fecha en IndexedDB mediante Dexie.js. Las marcas se guardan
+automáticamente. Aunque desmarques todos los ejercicios, la sesión conserva
+su configuración. Consultar una fecha no crea una sesión.
 
 El progreso se conserva al cerrar el navegador o reiniciar el equipo mientras
 mantengas los datos del sitio en el mismo perfil. Borrar esos datos elimina
@@ -50,7 +69,7 @@ en la nube.
 
 ## Tecnologías
 
-React, TypeScript en modo estricto, Vite, Tailwind CSS, Lucide React e Inter
+React, TypeScript en modo estricto, Vite, Tailwind CSS, dnd kit, Lucide React e Inter
 alojada localmente mediante Fontsource.
 
 ## Requisitos

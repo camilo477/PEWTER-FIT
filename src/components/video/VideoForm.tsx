@@ -118,8 +118,8 @@ export function VideoForm({ name, busy, onSave, onCancel }: VideoFormProps) {
           </>
         )}
         <div className="flex gap-3">
-          <button className="video-cancel" type="button" onClick={onCancel}>Cancelar</button>
-          <button className="video-confirm" type="submit" disabled={!source}>
+          <button className="action-cancel" type="button" onClick={onCancel}>Cancelar</button>
+          <button className="action-confirm" type="submit" disabled={!source}>
             {busy ? 'Guardando…' : 'Guardar'}
           </button>
         </div>

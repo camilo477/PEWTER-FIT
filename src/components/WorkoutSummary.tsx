@@ -5,16 +5,19 @@ interface WorkoutSummaryProps {
   workout: Workout
   completed: number
   total: number
+  onEdit?: () => void
 }
 
-export function WorkoutSummary({ workout, completed, total }: WorkoutSummaryProps) {
+export function WorkoutSummary({ workout, completed, total, onEdit }: WorkoutSummaryProps) {
+  const unit = total === 1 ? 'ejercicio' : 'ejercicios'
+
   return (
     <div className="mt-5">
       <div className="flex items-center justify-between">
         <h1 className="text-[1.75rem]/9 font-bold tracking-[-0.035em]">{workout.name}</h1>
         {!workout.isRest && (
           <div className="-my-1 -mr-2">
-            <VideoActions target={`workout:${workout.id}`} name={workout.name} />
+            <VideoActions target={`workout:${workout.id}`} name={workout.name} onEditWorkout={onEdit} />
           </div>
         )}
       </div>
@@ -24,7 +27,7 @@ export function WorkoutSummary({ workout, completed, total }: WorkoutSummaryProp
         </p>
         {!workout.isRest && (
           <p className="text-[0.8125rem] tabular-nums">
-            <span className="font-semibold text-primary">{completed} de {total}</span> ejercicios
+            <span className="font-semibold text-primary">{completed} de {total}</span> {unit}
           </p>
         )}
       </div>
@@ -34,7 +37,7 @@ export function WorkoutSummary({ workout, completed, total }: WorkoutSummaryProp
           aria-label="Progreso del entrenamiento"
           aria-valuenow={completed}
           aria-valuemax={total}
-          aria-valuetext={`${completed} de ${total} ejercicios`}
+          aria-valuetext={`${completed} de ${total} ${unit}`}
           className="mt-3.5 h-1.5 overflow-hidden rounded-full bg-track"
         >
           <div

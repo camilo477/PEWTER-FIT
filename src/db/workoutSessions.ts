@@ -1,4 +1,5 @@
 import Dexie, { liveQuery } from 'dexie'
+import { checkIds } from '../exercises'
 import type { Workout, WorkoutSession } from '../types/workout'
 import { db, sessions } from './database'
 
@@ -58,5 +59,26 @@ export async function toggleSessionChecks({ date, workout, ids }: CheckChange) {
         ...progress,
       })
     }
+  })
+}
+
+export async function saveWorkoutSession(date: string, workout: Workout) {
+  const exercises = workout.groups.flatMap((group) => group.exercises)
+  if (workout.isRest || !exercises.length) throw new Error('Se requiere al menos un ejercicio.')
+
+  const retained = new Set(exercises.flatMap(checkIds))
+  if (!db.isOpen()) await db.open()
+  await db.transaction('rw', sessions, async () => {
+    // Puede haber nuevas marcas desde que se abrió el editor.
+    const current = await sessions.get(date)
+    const now = new Date().toISOString()
+    await sessions.put({
+      date,
+      workoutId: current?.workoutId ?? workout.id,
+      workoutSnapshot: workout,
+      completedIds: current?.completedIds.filter((id) => retained.has(id)) ?? [],
+      createdAt: current?.createdAt ?? now,
+      updatedAt: now,
+    })
   })
 }

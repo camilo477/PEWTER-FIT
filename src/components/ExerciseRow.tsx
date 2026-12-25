@@ -15,9 +15,9 @@ export function ExerciseRow({ id, name, details, checked, onToggle }: ExerciseRo
 
   return (
     <div className="exercise -mx-4 flex" data-checked={checked}>
-      <label htmlFor={inputId} className="flex flex-1 cursor-pointer flex-col justify-center gap-1 py-3.5 pl-4">
+      <label htmlFor={inputId} className="flex min-w-0 flex-1 cursor-pointer flex-col justify-center gap-1 py-3.5 pl-4 wrap-anywhere">
         <span className="exercise-name text-base/5 font-medium tracking-[-0.015em]">{name}</span>
-        <span className="text-sm/5 text-muted">{details}</span>
+        {details && <span className="text-sm/5 text-muted">{details}</span>}
       </label>
       <VideoActions target={`exercise:${id}`} name={name} />
       <label className="relative flex cursor-pointer items-center py-3.5 pr-4 pl-2">

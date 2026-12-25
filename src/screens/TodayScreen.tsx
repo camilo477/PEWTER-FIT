@@ -3,15 +3,18 @@ import { BottomNavigation } from '../components/BottomNavigation'
 import { ExerciseSection } from '../components/ExerciseSection'
 import { TodayHeader } from '../components/TodayHeader'
 import { WorkoutSummary } from '../components/WorkoutSummary'
+import { WorkoutEditor } from '../components/editor/WorkoutEditor'
 import { weeklyRoutine } from '../data/weeklyRoutine'
 import { checkIds } from '../exercises'
 import { useToday } from '../hooks/useToday'
 import { useWorkoutSession } from '../hooks/useWorkoutSession'
+import type { Workout } from '../types/workout'
 
 export function TodayScreen() {
   const today = useToday()
   const [manualDate, setManualDate] = useState<string | null>(null)
-  const date = manualDate ?? today
+  const [editing, setEditing] = useState<{ date: string; workout: Workout }>()
+  const date = editing?.date ?? manualDate ?? today
   // Mediodía local evita interpretar una fecha sin hora como medianoche UTC.
   const selected = new Date(`${date}T12:00:00`)
   const template = weeklyRoutine.find((day) => day.weekday === selected.getDay())!
@@ -26,6 +29,20 @@ export function TodayScreen() {
     setManualDate(id === today ? null : id)
   }
 
+  if (editing) {
+    return (
+      <WorkoutEditor
+        date={editing.date}
+        workout={editing.workout}
+        onClose={() => {
+          selectDate(editing.date)
+          setEditing(undefined)
+          window.scrollTo(0, 0)
+        }}
+      />
+    )
+  }
+
   return (
     <>
       <main id="hoy" className="page-width">
@@ -38,7 +55,14 @@ export function TodayScreen() {
             </button>
           </div>
         )}
-        {workout && <WorkoutSummary workout={workout} completed={count} total={exercises.length} />}
+        {workout && (
+          <WorkoutSummary
+            workout={workout}
+            completed={count}
+            total={exercises.length}
+            onEdit={blocked ? undefined : () => setEditing({ date, workout })}
+          />
+        )}
         {workout && !workout.isRest && (
           <div key={date} className="mt-6">
             <fieldset className="min-w-0 space-y-6" disabled={blocked}>

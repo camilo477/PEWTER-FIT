@@ -1,5 +1,5 @@
-type Category = 'warmup' | 'cardio' | 'strength' | 'stability' | 'return' | 'flexibility'
-type Per = 'side' | 'leg'
+export type Category = 'warmup' | 'cardio' | 'strength' | 'stability' | 'return' | 'flexibility'
+export type Per = 'side' | 'leg'
 
 interface NamedItem {
   id: string
@@ -16,17 +16,20 @@ export interface StretchRound extends NamedItem {
   stretches: Stretch[]
 }
 
-export type ExerciseDefinition = NamedItem & (
+export type Measurement =
   | { distanceKm: number }
   | { sets: number; minReps: number; maxReps: number; per?: Per }
   | { sets: number; seconds: number; maxSeconds?: number; per?: Per }
   | { minutes: number; maxMinutes?: number }
-  | { minutes: number; rounds: StretchRound[] }
-)
+  | { checkOnly: true }
+
+export type ExerciseDefinition = NamedItem & Measurement
 
 export type Exercise = ExerciseDefinition & {
   category: Category
   order: number
+  // Una sesión antigua conserva sus marcas aunque cambie la medición.
+  rounds?: StretchRound[]
 }
 
 export interface ExerciseGroup {

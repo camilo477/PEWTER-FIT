@@ -10,6 +10,7 @@ interface Selection {
   name: string
   video?: VideoAssociation
   play: boolean
+  onEditWorkout?: () => void
 }
 
 interface VideoContextValue {
@@ -47,7 +48,9 @@ export function VideoProvider({ children }: { children: ReactNode }) {
   )
 }
 
-export function VideoActions({ target, name }: { target: VideoTarget; name: string }) {
+type ActionProps = Pick<Selection, 'target' | 'name' | 'onEditWorkout'>
+
+export function VideoActions({ target, name, onEditWorkout }: ActionProps) {
   const { links, open } = useContext(VideoContext)!
   const video = links?.get(target)
 
@@ -57,7 +60,7 @@ export function VideoActions({ target, name }: { target: VideoTarget; name: stri
         <button
           type="button"
           aria-label={`Ver vídeo de ${name}`}
-          className="video-icon text-accent"
+          className="icon-button text-accent"
           onClick={() => open({ target, name, video, play: true })}
         >
           <Play size={17} fill="currentColor" aria-hidden="true" />
@@ -65,11 +68,11 @@ export function VideoActions({ target, name }: { target: VideoTarget; name: stri
       )}
       <button
         type="button"
-        aria-label={`Opciones de vídeo de ${name}`}
+        aria-label={onEditWorkout ? `Opciones de entrenamiento de ${name}` : `Opciones de vídeo de ${name}`}
         aria-haspopup="dialog"
         disabled={!links}
-        className="video-icon text-muted"
-        onClick={() => open({ target, name, video, play: false })}
+        className="icon-button text-muted"
+        onClick={() => open({ target, name, video, play: false, onEditWorkout })}
       >
         <Ellipsis size={18} aria-hidden="true" />
       </button>
