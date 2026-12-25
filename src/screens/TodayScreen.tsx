@@ -17,9 +17,9 @@ export function TodayScreen() {
   const date = editing?.date ?? manualDate ?? today
   // Mediodía local evita interpretar una fecha sin hora como medianoche UTC.
   const selected = new Date(`${date}T12:00:00`)
-  const template = weeklyRoutine.find((day) => day.weekday === selected.getDay())!
-  const { workout, completed, toggleChecks, readFailed, retryRead, failedDate, blocked, retrySave } =
-    useWorkoutSession(date, template)
+  const original = weeklyRoutine.find((day) => day.weekday === selected.getDay())!
+  const { workout, plan, completed, toggleChecks, readFailed, retryRead, failedDate, blocked, retrySave } =
+    useWorkoutSession(date, original)
   const exercises = workout?.groups.flatMap((group) => group.exercises) ?? []
   const count = exercises.filter((exercise) =>
     checkIds(exercise).every((id) => completed.has(id)),
@@ -34,6 +34,8 @@ export function TodayScreen() {
       <WorkoutEditor
         date={editing.date}
         workout={editing.workout}
+        plan={plan}
+        retryRead={retryRead}
         onClose={() => {
           selectDate(editing.date)
           setEditing(undefined)

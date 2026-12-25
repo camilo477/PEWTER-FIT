@@ -16,11 +16,10 @@ y la marca indica si se completó toda la rutina.
 
 Calendario y Progreso siguen deshabilitados.
 
-## Editar una sesión
+## Editar ejercicios
 
 Selecciona una fecha con entrenamiento, abre los tres puntos junto al nombre
-de la rutina y elige **Editar entrenamiento**. Los cambios se aplican solo a
-esa fecha. La plantilla semanal y los demás días se conservan.
+de la rutina y elige **Editar entrenamiento**.
 
 - Toca un ejercicio para cambiar su nombre, categoría o medición. Puedes
   elegir repeticiones, tiempo por serie, duración total, distancia en
@@ -31,9 +30,29 @@ esa fecha. La plantilla semanal y los demás días se conservan.
   Con el teclado, enfoca el control, pulsa Espacio, usa las flechas arriba
   o abajo y vuelve a pulsar Espacio para soltar.
 
-**Guardar cambios** guarda el borrador y conserva las marcas de los ejercicios
-que siguen en la sesión. **Cancelar** permite descartar las modificaciones.
-Editar o quitar un ejercicio de la sesión mantiene sus vídeos guardados.
+Al pulsar **Guardar cambios**, elige dónde aplicar el borrador.
+
+- **Solo esta fecha** guarda una sesión independiente, incluso sin marcas.
+- **Este viernes y los siguientes** guarda la sesión elegida y actualiza la
+  plantilla para los viernes siguientes sin sesión propia. El día se adapta
+  a la fecha seleccionada. Si ya programaste otro cambio posterior, el
+  diálogo muestra cuándo entrará en vigor.
+
+Ambas opciones conservan las marcas de los ejercicios que siguen en la sesión.
+Editar o quitar un ejercicio mantiene sus vídeos guardados. **Cancelar** en
+el diálogo permite volver al borrador.
+
+### Recuperar una rutina
+
+En los tres puntos del editor puedes sustituir el borrador y revisarlo antes
+de guardar.
+
+- **Recuperar rutina habitual** carga la plantilla semanal vigente en esa
+  fecha. Para deshacer una excepción, elige **Solo esta fecha** después de
+  recuperarla. Si no hay marcas, la fecha volverá a seguir la plantilla hasta
+  la primera marca. Si ya hay progreso, conservará su propia sesión.
+- **Restaurar rutina original** carga los ejercicios predeterminados de ese
+  día. Puedes guardarlos para una fecha o como una nueva versión semanal.
 
 ## Vídeos opcionales
 
@@ -56,16 +75,20 @@ elimina esa copia del navegador y el archivo original sigue en tu dispositivo.
 
 ## Guardado local
 
-La primera marca o el primer guardado del editor crea una copia de la rutina
-para esa fecha en IndexedDB mediante Dexie.js. Las marcas se guardan
-automáticamente. Aunque desmarques todos los ejercicios, la sesión conserva
-su configuración. Consultar una fecha no crea una sesión.
+Pewter Fit guarda las sesiones y las versiones semanales en IndexedDB mediante
+Dexie.js. La primera marca fija la rutina de esa fecha. Las marcas se guardan
+automáticamente y desmarcarlas todas conserva la sesión.
+
+Al consultar una fecha, su sesión propia tiene prioridad. En su ausencia se
+usa la última versión vigente para ese día de la semana o, si aún no hay
+ninguna, la rutina original. Consultar una fecha no crea registros. El
+guardado semanal actualiza la sesión y la plantilla en una sola transacción.
 
 El progreso se conserva al cerrar el navegador o reiniciar el equipo mientras
 mantengas los datos del sitio en el mismo perfil. Borrar esos datos elimina
-las sesiones, los enlaces y los vídeos locales. Si falla el guardado del
-progreso, pulsa **Reintentar** antes de cerrar la página. No hay sincronización
-en la nube.
+las sesiones, las plantillas personalizadas, los enlaces y los vídeos locales.
+Si falla el guardado del progreso, pulsa **Reintentar** antes de cerrar
+la página. No hay sincronización en la nube.
 
 ## Tecnologías
 

@@ -51,6 +51,22 @@ export interface WorkoutSession {
   workoutId: string
   workoutSnapshot: Workout
   completedIds: string[]
+  // Solo al recuperar expresamente la rutina habitual sin marcas.
+  followsTemplate?: true
   createdAt: string
   updatedAt: string
+}
+
+export interface WorkoutTemplateVersion {
+  weekday: Workout['weekday']
+  effectiveFrom: string
+  workout: Workout
+  createdAt: string
+  updatedAt: string
+}
+
+export interface WeeklyPlan {
+  original: Workout
+  usual: Workout
+  nextEffectiveFrom?: string
 }

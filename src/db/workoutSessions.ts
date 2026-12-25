@@ -1,13 +1,18 @@
 import Dexie, { liveQuery } from 'dexie'
 import { checkIds } from '../exercises'
-import type { Workout, WorkoutSession } from '../types/workout'
-import { db, sessions } from './database'
+import type { WeeklyPlan, Workout, WorkoutSession } from '../types/workout'
+import { db, sessions, templateVersions } from './database'
+import { readWeeklyPlan, saveTemplateVersion } from './workoutTemplates'
 
 export type SessionResult =
-  | { date: string; status: 'ready'; session: WorkoutSession | undefined }
+  | { date: string; status: 'ready'; session: WorkoutSession | undefined; plan: WeeklyPlan }
   | { date: string; status: 'error' }
 
-export function observeSession(date: string, receive: (result: SessionResult) => void) {
+function followsTemplate(session: WorkoutSession) {
+  return session.followsTemplate && !session.completedIds.length
+}
+
+export function observeSession(date: string, original: Workout, receive: (result: SessionResult) => void) {
   const failure: SessionResult = { date, status: 'error' }
   if (!Dexie.dependencies.indexedDB) {
     receive(failure)
@@ -17,7 +22,13 @@ export function observeSession(date: string, receive: (result: SessionResult) =>
   const subscription = liveQuery(async (): Promise<SessionResult> => {
     try {
       if (!db.isOpen()) await db.open()
-      return { date, status: 'ready', session: await sessions.get(date) }
+      return await db.transaction('r', sessions, templateVersions, async (): Promise<SessionResult> => {
+        const [session, plan] = await Promise.all([sessions.get(date), readWeeklyPlan(date, original)])
+        return {
+          date, status: 'ready', plan,
+          session: session && !followsTemplate(session) ? session : undefined,
+        }
+      })
     } catch {
       return failure
     }
@@ -48,37 +59,51 @@ export async function toggleSessionChecks({ date, workout, ids }: CheckChange) {
 
     const now = new Date().toISOString()
     const progress = { completedIds: [...completed], updatedAt: now }
-    if (session) {
+    if (session && !followsTemplate(session)) {
       await sessions.update(date, progress)
     } else {
-      await sessions.add({
+      // La primera marca vuelve a fijar la rutina visible para esta fecha.
+      await sessions.put({
         date,
         workoutId: workout.id,
         workoutSnapshot: structuredClone(workout),
-        createdAt: now,
+        createdAt: session?.createdAt ?? now,
         ...progress,
       })
     }
   })
 }
 
-export async function saveWorkoutSession(date: string, workout: Workout) {
-  const exercises = workout.groups.flatMap((group) => group.exercises)
-  if (workout.isRest || !exercises.length) throw new Error('Se requiere al menos un ejercicio.')
+export type SaveScope = 'date' | 'weekly' | 'follow'
 
-  const retained = new Set(exercises.flatMap(checkIds))
+export async function saveWorkoutSession(date: string, workout: Workout, scope: SaveScope = 'date') {
+  if (workout.isRest || !workout.groups.some((group) => group.exercises.length)) {
+    throw new Error('Se requiere al menos un ejercicio.')
+  }
+
   if (!db.isOpen()) await db.open()
-  await db.transaction('rw', sessions, async () => {
+  await db.transaction('rw', sessions, templateVersions, async () => {
     // Puede haber nuevas marcas desde que se abrió el editor.
     const current = await sessions.get(date)
+    const snapshot = structuredClone(workout)
+    const exercises = snapshot.groups.flatMap((group) => group.exercises)
+    // Al restaurar, conserva también las marcas por estiramiento de sesiones antiguas.
+    for (const old of current?.workoutSnapshot.groups.flatMap((group) => group.exercises) ?? []) {
+      if (!old.rounds) continue
+      const match = exercises.find((exercise) => exercise.id === old.id)
+      if (match) match.rounds = old.rounds
+    }
+    const retained = new Set(exercises.flatMap(checkIds))
     const now = new Date().toISOString()
     await sessions.put({
       date,
       workoutId: current?.workoutId ?? workout.id,
-      workoutSnapshot: workout,
+      workoutSnapshot: snapshot,
       completedIds: current?.completedIds.filter((id) => retained.has(id)) ?? [],
+      ...(scope === 'follow' && !current?.completedIds.length && { followsTemplate: true }),
       createdAt: current?.createdAt ?? now,
       updatedAt: now,
     })
+    if (scope === 'weekly') await saveTemplateVersion(date, workout, now)
   })
 }
