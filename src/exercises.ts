@@ -55,8 +55,25 @@ export function withoutRounds(workout: Workout) {
   return copy
 }
 
-export function reconcileProgress(original: Workout, completed: ReadonlySet<string>, draft: Workout) {
+function sameMeasurement(a: Exercise, b: Exercise) {
+  if ('sets' in a) return 'sets' in b && a.per === b.per && ('seconds' in a) === ('seconds' in b)
+  if ('minutes' in a) return 'minutes' in b
+  if ('distanceKm' in a) return 'distanceKm' in b
+  return 'checkOnly' in b
+}
+
+export function reconcileProgress(original: Workout, completed: ReadonlySet<string>, draft: Workout, switching = false) {
   const allowed = new Set(draft.groups.flatMap((group) => group.exercises.flatMap(checkIds)))
+  if (switching) {
+    // El editor permite cambiar la medición solo en una de las modalidades.
+    const previous = new Map(original.groups.flatMap((group) => group.exercises).map((item) => [item.id, item]))
+    for (const item of draft.groups.flatMap((group) => group.exercises)) {
+      const old = previous.get(item.id)
+      if (old && !sameMeasurement(old, item)) {
+        for (const id of checkIds(item)) allowed.delete(id)
+      }
+    }
+  }
   const retained = [...completed].filter((id) => allowed.has(id))
   const lost = new Set([...completed].filter((id) => !allowed.has(id)))
 

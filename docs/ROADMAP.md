@@ -29,6 +29,26 @@ la plantilla semanal.
 - [x] 09A. Pulido visual y usabilidad.
 - [x] 09A.1. Firma definitiva y generación verificada de la APK Release.
 - [x] 09B. Revisión técnica y entrega de Pewter Fit 1.0.0 para uso personal.
+- [x] 10. Pewter Fit 1.1.0 con modalidades de entrenamiento por fecha.
+
+## Versión 1.1.0
+
+El selector de **Hoy** permite elegir entre Gimnasio, Casa con pesas y
+Casa sin pesas. Las [15 rutinas](RUTINAS.md) mantienen los cinco objetivos
+semanales, la flexibilidad y los dos descansos. El miércoles conserva el plan
+de casa y parque y admite marcha en el sitio como alternativa al trote.
+
+Cada fecha conserva sus personalizaciones al cambiar de modalidad. El editor
+permite reutilizar una alternativa en ocasiones posteriores sin modificar
+la modalidad habitual. El esquema 10 de IndexedDB añade las plantillas
+alternativas y admite la restauración de JSON del esquema 9.
+
+Se comprobaron con datos aislados la actualización desde 1.0.0, el selector,
+la edición, la conservación de progreso compatible, los temporizadores,
+el calendario, las gráficas de fuerza, las copias JSON y ZIP y la presentación
+a 360 y 412 px. El estado del GPS se simuló. La APK Release tiene código 3
+y comparte certificado, identificador y origen interno con la versión anterior.
+No había un dispositivo autorizado por ADB para probar la actualización física.
 
 ## Cierre de la versión 1.0.0
 

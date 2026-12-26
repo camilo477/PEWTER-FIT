@@ -1,8 +1,8 @@
 import { includesCardio, type CardioRecord, type CardioResult } from '../cardio'
-import { cardioRecords, db, performances, sessions, templateVersions } from './database'
-import { readDay } from './workoutSessions'
+import { cardioRecords, db, sessions } from './database'
+import { dayTables, readDay } from './workoutSessions'
 
-const tables = [sessions, performances, templateVersions, cardioRecords]
+const tables = [...dayTables, cardioRecords]
 
 async function sessionFor(date: string, exerciseId: string) {
   const { workout, completedIds, stopwatch } = await readDay(date)
@@ -13,6 +13,7 @@ async function sessionFor(date: string, exerciseId: string) {
   const current = await sessions.get(date)
   return {
     date, workoutSnapshot: workout, workoutId: workout.id, completedIds, stopwatch,
+    alternative: current?.alternative, otherWorkouts: current?.otherWorkouts,
     createdAt: current?.createdAt ?? now, updatedAt: now,
   }
 }

@@ -1,15 +1,17 @@
 import Dexie, { liveQuery } from 'dexie'
 import { includesCardio, type CardioRecord } from '../cardio'
 import { weeklyRoutine } from '../data/weeklyRoutine'
+import { defaultMode, wednesdaySwap } from '../data/workoutModes'
 import { checkIds, reconcileProgress } from '../exercises'
 import { addDays, dateId, localDate } from '../localDate'
+import { nativeCardio } from '../nativeCardio'
 import { allDone, canTrack, kindOf, reconcileSets } from '../performance'
 import { nextStopwatch, type StopwatchAction } from '../stopwatch'
 import type { ExercisePerformance, ProgressLoss, SetAction, SetExercise } from '../types/performance'
 import type { SetTimer } from '../types/timer'
-import type { WeeklyPlan, Workout, WorkoutSession } from '../types/workout'
+import type { WeeklyPlan, Workout, WorkoutMode, WorkoutSession } from '../types/workout'
 import {
-  cardioRecords, db, exerciseRests, performances, sessions, templateVersions, timerPreferences, timers,
+  cardioRecords, db, exerciseRests, modeTemplates, performances, sessions, templateVersions, timerPreferences, timers,
   videoAssociations, weightPreferences,
 } from './database'
 import { applySetAction } from './performances'
@@ -42,12 +44,15 @@ export function resolveDay(usual: Workout, session: WorkoutSession | undefined, 
   }
 }
 
+export const dayTables = [sessions, templateVersions, modeTemplates, performances]
+
 export async function readDay(date: string) {
   const weekday = localDate(date).getDay()
   const original = weeklyRoutine.find((day) => day.weekday === weekday)!
-  const [session, plan, records] = await Promise.all([
-    sessions.get(date), readWeeklyPlan(date, original), performances.where('date').equals(date).toArray(),
+  const [session, records] = await Promise.all([
+    sessions.get(date), performances.where('date').equals(date).toArray(),
   ])
+  const plan = await readWeeklyPlan(date, original, session?.alternative)
   return { plan, ...resolveDay(plan.usual, session, records) }
 }
 
@@ -58,7 +63,7 @@ export interface CopySource {
 }
 
 export function readCopyWeek(monday: Date, destination: string) {
-  return db.transaction('r', [sessions, templateVersions, videoAssociations, performances], async () => {
+  return db.transaction('r', [...dayTables, videoAssociations], async () => {
     const dates = Array.from({ length: 7 }, (_, index) => dateId(addDays(monday, index)))
     const choices = await Promise.all(dates.filter((date) => date !== destination).map(async (date) => {
       const { workout } = await readDay(date)
@@ -80,7 +85,7 @@ export function observeSession(date: string, receive: (result: SessionResult) =>
   const subscription = liveQuery(async (): Promise<SessionResult> => {
     try {
       if (!db.isOpen()) await db.open()
-      const [day, activeDate, cardio] = await db.transaction('r', [sessions, templateVersions, performances, cardioRecords],
+      const [day, activeDate, cardio] = await db.transaction('r', [...dayTables, cardioRecords],
         () => Promise.all([readDay(date), activeStopwatchDate(), cardioRecords.where('date').equals(date).sortBy('createdAt')]))
       return { date, status: 'ready', ...day, activeDate, cardio }
     } catch {
@@ -94,7 +99,7 @@ export function observeSession(date: string, receive: (result: SessionResult) =>
 export function saveStopwatch(date: string, action: StopwatchAction) {
   const now = Date.now()
   const updatedAt = new Date(now).toISOString()
-  return db.transaction('rw', [sessions, templateVersions, performances, timers], async () => {
+  return db.transaction('rw', [...dayTables, timers], async () => {
     // La comprobación y la escritura se serializan también entre pestañas.
     if (action === 'start' || action === 'reopen') {
       if (date !== dateId(new Date(now)) || await activeStopwatchDate()) return false
@@ -108,6 +113,7 @@ export function saveStopwatch(date: string, action: StopwatchAction) {
       if (workout.isRest) return false
       await sessions.put({
         date, workoutId: workout.id, workoutSnapshot: workout, completedIds, stopwatch,
+        otherWorkouts: session?.otherWorkouts,
         createdAt: session?.createdAt ?? updatedAt, updatedAt,
       })
     } else {
@@ -147,7 +153,7 @@ async function toggleSessionChecks(date: string, ids: string[], completed: Set<s
 export async function saveProgress(change: ProgressChange) {
   const { date } = change
   if (!db.isOpen()) await db.open()
-  const tables = [sessions, performances, weightPreferences, templateVersions, timers, timerPreferences, exerciseRests]
+  const tables = [...dayTables, weightPreferences, timers, timerPreferences, exerciseRests]
   return db.transaction('rw', tables, async () => {
     if ('timer' in change) {
       const active = await timers.get('active')
@@ -196,6 +202,7 @@ export async function saveProgress(change: ProgressChange) {
         date,
         workoutId: snapshot.id,
         workoutSnapshot: structuredClone(snapshot),
+        otherWorkouts: session?.otherWorkouts,
         createdAt: session?.createdAt ?? now,
         ...progress,
       })
@@ -208,20 +215,84 @@ export type SaveScope = 'date' | 'weekly' | 'follow' | 'nextWeek'
 interface SaveOptions {
   confirmedLoss?: ProgressLoss
   copyVideoFrom?: string
+  alternative?: WorkoutMode
+  switchTo?: WorkoutMode
+  swapCardio?: string
+}
+
+export class WorkoutChangeError extends Error {}
+
+// Esta lectura y la conciliación del progreso se hacen en la misma transacción.
+async function resolveChange(
+  date: string, draft: Workout, current: WorkoutSession | undefined, scope: SaveScope, options: SaveOptions,
+) {
+  const { alternative, otherWorkouts } = current ?? {}
+  const { switchTo, swapCardio } = options
+  if (alternative !== options.alternative) {
+    throw new WorkoutChangeError('La modalidad cambió. Vuelve a abrir la fecha.')
+  }
+  if (!switchTo && !swapCardio) return { workout: draft, alternative, otherWorkouts }
+
+  const base = weeklyRoutine.find((day) => day.weekday === draft.weekday)!
+  const usualMode = defaultMode(base.weekday)
+  const from = alternative ?? usualMode
+  if (scope !== 'date' || base.isRest || draft.isRest || from === switchTo) {
+    throw new WorkoutChangeError('Revisa la modalidad de esta fecha.')
+  }
+  if (current?.stopwatch && current.stopwatch.status !== 'finished') {
+    throw new WorkoutChangeError('Finaliza el cronómetro del entrenamiento antes de cambiar de modalidad.')
+  }
+  if ((await timers.get('active'))?.date === date) {
+    throw new WorkoutChangeError('Finaliza o cierra el temporizador de esta fecha antes de cambiar de modalidad.')
+  }
+
+  const source = current && !current.followsTemplate ? current.workoutSnapshot :
+    (await readWeeklyPlan(date, base, alternative)).usual
+  if (source.isRest || source.id !== draft.id) throw new WorkoutChangeError('La rutina cambió. Revisa la fecha.')
+  if (switchTo) {
+    const target = switchTo === usualMode ? undefined : switchTo
+    const copies = { ...otherWorkouts, [from]: source }
+    const workout = copies[switchTo] ?? (await readWeeklyPlan(date, base, target)).usual
+    delete copies[switchTo]
+    return { workout, alternative: target, otherWorkouts: copies }
+  }
+
+  // El trote original y la marcha en casa tienen vídeos y registros distintos.
+  const workout = structuredClone(source)
+  const items = workout.groups.flatMap((group) => group.exercises)
+  const item = items.find((item) => item.id === swapCardio && item.category === 'cardio')
+  const replacement = item && wednesdaySwap(item)
+  if (base.weekday !== 3 || alternative || !item || !replacement || items.some((e) => e.id === replacement.id)) {
+    throw new WorkoutChangeError('Revisa el cardio programado para esta fecha.')
+  }
+  Object.assign(item, replacement)
+  return { workout, alternative, otherWorkouts }
 }
 
 export async function saveWorkoutSession(
-  date: string, workout: Workout, scope: SaveScope = 'date', options: SaveOptions = {},
+  date: string, draft: Workout, scope: SaveScope = 'date', options: SaveOptions = {},
 ) {
   const selected = localDate(date)
-  if (workout.weekday !== selected.getDay() || !workout.name.trim() ||
-    (workout.isRest ? workout.groups.length > 0 : !workout.groups.some((group) => group.exercises.length))) {
+  if (draft.weekday !== selected.getDay() || !draft.name.trim() ||
+    (draft.isRest ? draft.groups.length > 0 : !draft.groups.some((group) => group.exercises.length))) {
     throw new Error('El entrenamiento no es válido para esta fecha.')
   }
 
+  const { switchTo, swapCardio } = options
+  if ((switchTo || swapCardio) && nativeCardio) {
+    const { route } = await nativeCardio.getTrackingState()
+    if (route?.date === date) {
+      throw new WorkoutChangeError('Finaliza y guarda o descarta el recorrido GPS antes de cambiar de modalidad.')
+    }
+  }
   if (!db.isOpen()) await db.open()
-  return db.transaction('rw', [sessions, templateVersions, videoAssociations, performances, cardioRecords], async () => {
+  return db.transaction('rw', [...dayTables, videoAssociations, cardioRecords, timers], async () => {
     const now = new Date().toISOString()
+    const current = await sessions.get(date)
+    const { workout, alternative, otherWorkouts } = await resolveChange(date, draft, current, scope, options)
+    if (alternative && workout.isRest && scope !== 'date') {
+      throw new WorkoutChangeError('El descanso solo se puede guardar para esta fecha desde una modalidad alternativa.')
+    }
     if (scope === 'nextWeek') {
       const next = dateId(addDays(selected, 7))
       if (!workout.isRest || await templateVersions.get([workout.weekday, next])) {
@@ -232,20 +303,19 @@ export async function saveWorkoutSession(
     }
 
     // Puede haber nuevas marcas desde que se abrió el editor.
-    const current = await sessions.get(date)
     const snapshot = structuredClone(workout)
     const exercises = snapshot.groups.flatMap((group) => group.exercises)
     // Al restaurar, conserva también las marcas por estiramiento de sesiones antiguas.
     for (const old of current?.workoutSnapshot.groups.flatMap((group) => group.exercises) ?? []) {
-      if (!old.rounds || current?.workoutId !== snapshot.id) continue
+      if (!old.rounds || (!switchTo && current?.workoutId !== snapshot.id)) continue
       const match = exercises.find((exercise) => exercise.id === old.id)
       if (match) match.rounds = old.rounds
     }
     const { retained, lost: checks } = reconcileProgress(
-      current?.workoutSnapshot ?? workout, new Set(current?.completedIds), snapshot,
+      current?.workoutSnapshot ?? workout, new Set(current?.completedIds), snapshot, !!switchTo,
     )
     const records = await performances.where('date').equals(date).toArray()
-    const { removed, resized, lost: sets } = reconcileSets(records, snapshot)
+    const { removed, resized, lost: sets, affected } = reconcileSets(records, snapshot, !!switchTo)
     const routes = await cardioRecords.where('date').equals(date).toArray()
     const removedRoutes = routes.filter((route) => !includesCardio(snapshot, route.exerciseId))
     const cardio = removedRoutes.map(({ id, updatedAt }) => JSON.stringify([id, updatedAt]))
@@ -255,7 +325,11 @@ export async function saveWorkoutSession(
         sets.some((key) => !options.confirmedLoss?.sets.includes(key)) ||
         cardio.some((key) => !options.confirmedLoss?.cardio.includes(key)) ||
         (lostTime && lostTime !== options.confirmedLoss?.stopwatch)) {
-      return { lost: { checks, sets, cardio, stopwatch: lostTime } }
+      const names = current?.workoutSnapshot.groups.flatMap((group) => group.exercises)
+        .filter((item) => checkIds(item).some((id) => checks.includes(id)) || affected.has(item.id) ||
+          removedRoutes.some((route) => route.exerciseId === item.id))
+        .map((item) => item.name)
+      return { lost: { checks, sets, cardio, stopwatch: lostTime, names } }
     }
 
     for (const route of removedRoutes) await cardioRecords.delete(route.id)
@@ -265,14 +339,15 @@ export async function saveWorkoutSession(
       date,
       workoutId: snapshot.id,
       workoutSnapshot: snapshot,
+      ...(!snapshot.isRest && { alternative, otherWorkouts }),
       completedIds: retained,
       ...(!snapshot.isRest && current?.stopwatch && { stopwatch: current.stopwatch }),
-      ...(scope === 'follow' && !current?.stopwatch && !current?.completedIds.length && !records.length && !routes.length &&
+      ...(scope === 'follow' && !alternative && !current?.stopwatch && !current?.completedIds.length && !records.length && !routes.length &&
         { followsTemplate: true }),
       createdAt: current?.createdAt ?? now,
       updatedAt: now,
     })
-    if (scope === 'weekly') await saveTemplateVersion(date, workout, now)
+    if (scope === 'weekly') await saveTemplateVersion(date, workout, now, alternative)
     if (options.copyVideoFrom && !workout.isRest) {
       const video = await videoAssociations.get(`workout:${options.copyVideoFrom}`)
       if (video) await videoAssociations.add({ ...video, target: `workout:${workout.id}` })

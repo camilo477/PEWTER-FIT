@@ -6,7 +6,7 @@ import { useRouteFocus } from './cardio/CardioProvider'
 import { checkIds, exerciseDetails } from '../exercises'
 import { canTrack } from '../performance'
 import type { ExercisePerformance, SetAction, SetExercise } from '../types/performance'
-import type { ExerciseGroup } from '../types/workout'
+import type { ExerciseGroup, Workout, WorkoutMode } from '../types/workout'
 import { ExerciseRow } from './ExerciseRow'
 import { SetPanel } from './sets/SetPanel'
 
@@ -21,7 +21,8 @@ const icons = {
 
 interface ExerciseListProps {
   date: string
-  groups: ExerciseGroup[]
+  workout: Workout
+  alternative?: WorkoutMode
   records: ExercisePerformance[]
   cardio: CardioRecord[]
   completed: ReadonlySet<string>
@@ -43,7 +44,7 @@ export function GroupHeading({ group }: { group: ExerciseGroup }) {
   )
 }
 
-export function ExerciseList({ date, groups, records, cardio, completed, onToggle, onRecord }: ExerciseListProps) {
+export function ExerciseList({ date, workout, alternative, records, cardio, completed, onToggle, onRecord }: ExerciseListProps) {
   const [open, setOpen] = useState<string>()
 
   const focus = useRouteFocus()
@@ -56,7 +57,7 @@ export function ExerciseList({ date, groups, records, cardio, completed, onToggl
     return () => cancelAnimationFrame(frame)
   }, [date, focus])
 
-  return groups.map((group) => (
+  return workout.groups.map((group) => (
     <section key={group.id} aria-labelledby={group.id}>
       <GroupHeading group={group} />
       <ul className="divide-y divide-divider rounded-2xl bg-surface px-4">
@@ -85,7 +86,8 @@ export function ExerciseList({ date, groups, records, cardio, completed, onToggl
                 onExpand={trackable || route ? () => setOpen(expanded ? undefined : exercise.id) : undefined}
               />
               {route && expanded && (
-                <CardioPanel date={date} exercise={exercise} records={cardio.filter((item) => item.exerciseId === exercise.id)} />
+                <CardioPanel date={date} exercise={exercise} records={cardio.filter((item) => item.exerciseId === exercise.id)}
+                  wednesday={!checked && workout.weekday === 3 && !alternative ? workout : undefined} />
               )}
               {trackable && expanded && (
                 <SetPanel

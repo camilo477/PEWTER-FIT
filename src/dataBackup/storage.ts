@@ -1,7 +1,7 @@
 import type { Table } from 'dexie'
 import {
   bodyMeasurements, bodySettings, cardioRecords, db, exerciseRests, flexibilityMeasurements,
-  performances, sessions, templateVersions, timerPreferences, timers, videoAssets,
+  modeTemplates, performances, sessions, templateVersions, timerPreferences, timers, videoAssets,
   videoAssociations, weightPreferences,
 } from '../db/database'
 import { nativeCardio } from '../nativeCardio'
@@ -9,7 +9,7 @@ import { appId, BackupError, checksum, formatVersion, schemaVersion, type Backup
 import { parseBackup, validateData } from './validate'
 
 const replaced = [
-  sessions, templateVersions, performances, weightPreferences, timerPreferences, exerciseRests,
+  sessions, templateVersions, modeTemplates, performances, weightPreferences, timerPreferences, exerciseRests,
   cardioRecords, flexibilityMeasurements, bodyMeasurements, bodySettings, videoAssociations,
 ]
 const tables = [...replaced, videoAssets, timers]
@@ -46,6 +46,7 @@ async function readData(): Promise<BackupData> {
   return {
     sessions: days,
     templateVersions: await templateVersions.toArray(),
+    modeTemplates: await modeTemplates.toArray(),
     performances: await performances.toArray(),
     weightPreferences: await weightPreferences.toArray(),
     timerPreferences: await entries(timerPreferences),
@@ -89,6 +90,7 @@ async function replaceData(data: BackupData) {
   for (const table of replaced) await table.clear()
   await sessions.bulkAdd(data.sessions)
   await templateVersions.bulkAdd(data.templateVersions)
+  await modeTemplates.bulkAdd(data.modeTemplates)
   await performances.bulkAdd(data.performances)
   await weightPreferences.bulkAdd(data.weightPreferences)
   await cardioRecords.bulkAdd(data.cardioRecords)

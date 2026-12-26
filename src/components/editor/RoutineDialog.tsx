@@ -2,8 +2,11 @@ import {
   CalendarClock, CalendarDays, CalendarSync, Copy, Moon, Pencil, Plus, Repeat2, RotateCcw, type LucideIcon,
 } from 'lucide-react'
 import type { ReactNode } from 'react'
+import { workoutModes } from '../../data/workoutModes'
+import type { ProgressLoss } from '../../types/performance'
+import type { WorkoutMode } from '../../types/workout'
 import type { SaveScope } from '../../db/workoutSessions'
-import { addDays, dateId, localDate } from '../../localDate'
+import { addDays, dateId, formatDate, localDate } from '../../localDate'
 import { Dialog } from '../Dialog'
 
 export type RestoreSource = 'usual' | 'original'
@@ -30,6 +33,26 @@ export function Confirmation({
         <button className="action-confirm flex-auto px-2" disabled={busy} onClick={onConfirm}>{confirm}</button>
       </div>
     </Dialog>
+  )
+}
+
+export function LostProgress({ date, lost }: { date: string; lost: ProgressLoss }) {
+  return (
+    <div className="space-y-2 text-sm">
+      <p>Se perderán los siguientes datos del {formatDate(localDate(date)).toLowerCase()}.</p>
+      {!!lost.names?.length && <p className="font-medium wrap-anywhere">{lost.names.join(' · ')}</p>}
+      {lost.checks.length > 0 && (
+        <p>{lost.checks.length === 1 ? '1 marca' : `${lost.checks.length} marcas`} de ejercicio.</p>
+      )}
+      {lost.sets.length > 0 && (
+        <p>{lost.sets.length === 1 ? '1 serie' : `${lost.sets.length} series`} con sus valores registrados.</p>
+      )}
+      {lost.cardio.length > 0 && (
+        <p>{lost.cardio.length === 1 ? '1 recorrido' : `${lost.cardio.length} recorridos`} con distancia y duración.</p>
+      )}
+      {lost.stopwatch && <p>El tiempo del cronómetro de este entrenamiento.</p>}
+      <p className="text-muted">Las demás fechas conservarán su progreso.</p>
+    </div>
   )
 }
 
@@ -75,6 +98,8 @@ function Options({ title, options, busy, onClose }: OptionsProps) {
 
 interface SaveScopeDialogProps {
   selected: Date
+  alternative?: WorkoutMode
+  isRest: boolean
   nextEffectiveFrom?: string
   recovering: boolean
   restWithProgress: boolean
@@ -84,7 +109,7 @@ interface SaveScopeDialogProps {
 }
 
 export function SaveScopeDialog({
-  selected, nextEffectiveFrom, recovering, restWithProgress, saving, onSave, onClose,
+  selected, alternative, isRest, nextEffectiveFrom, recovering, restWithProgress, saving, onSave, onClose,
 }: SaveScopeDialogProps) {
   const weekday = selected.toLocaleDateString('es-ES', { weekday: 'long' })
   const next = nextEffectiveFrom && localDate(nextEffectiveFrom)
@@ -92,7 +117,18 @@ export function SaveScopeDialog({
   const nextWeek = addDays(selected, 7)
   const scheduled = next ? `Desde el ${next} se mantendrá la rutina ya programada.` : undefined
   const later: Option[] = []
-  if (restWithProgress && nextEffectiveFrom !== dateId(nextWeek)) {
+  if (!alternative || !isRest) {
+    later.push({
+      icon: Repeat2,
+      title: alternative ? 'Esta y futuras ocasiones' : `Este ${weekday} y los siguientes`,
+      description: alternative
+        ? `Solo cuando elijas «${workoutModes[alternative]}» los ${weekday}. Tu planificación semanal se conserva.`
+        : 'Actualiza tu rutina semanal a partir de esta fecha.',
+      note: scheduled,
+      onClick: () => onSave('weekly'),
+    })
+  }
+  if (!alternative && restWithProgress && nextEffectiveFrom !== dateId(nextWeek)) {
     later.push({
       icon: CalendarClock,
       title: 'Desde la próxima semana',
@@ -115,13 +151,6 @@ export function SaveScopeDialog({
           note: recovering ? 'Si no hay progreso registrado, esta fecha volverá a seguir la rutina semanal.' : undefined,
           onClick: () => onSave(recovering ? 'follow' : 'date'),
         },
-        {
-          icon: Repeat2,
-          title: `Este ${weekday} y los siguientes`,
-          description: 'Actualiza tu rutina semanal a partir de esta fecha.',
-          note: scheduled,
-          onClick: () => onSave('weekly'),
-        },
         ...later,
       ]}
     />
@@ -129,12 +158,13 @@ export function SaveScopeDialog({
 }
 
 interface RoutineOptionsProps {
+  alternative?: WorkoutMode
   isRest: boolean
   onSelect: (action: RoutineAction) => void
   onClose: () => void
 }
 
-export function RoutineOptions({ isRest, onSelect, onClose }: RoutineOptionsProps) {
+export function RoutineOptions({ isRest, alternative, onSelect, onClose }: RoutineOptionsProps) {
   return (
     <Options
       title="Opciones de rutina"
@@ -158,13 +188,13 @@ export function RoutineOptions({ isRest, onSelect, onClose }: RoutineOptionsProp
         {
           icon: CalendarSync,
           title: 'Recuperar rutina habitual',
-          description: 'Usa la rutina semanal vigente para esta fecha.',
+          description: alternative ? `Usa tu plantilla de «${workoutModes[alternative]}».` : 'Usa la rutina semanal vigente para esta fecha.',
           onClick: () => onSelect('usual'),
         },
         {
           icon: RotateCcw,
           title: 'Restaurar rutina original',
-          description: 'Usa la planificación original de Pewter Fit para este día.',
+          description: alternative ? `Recupera «${workoutModes[alternative]}» sin cambios.` : 'Usa la planificación original de Pewter Fit para este día.',
           onClick: () => onSelect('original'),
         },
       ]}

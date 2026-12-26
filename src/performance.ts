@@ -21,6 +21,31 @@ const defaultModes: Record<string, WeightMode> = {
   'dumbbell-row': 'dumbbell',
   'lateral-raise': 'dumbbell',
   'hammer-curl': 'dumbbell',
+  'dumbbell-floor-press': 'dumbbell',
+  'dumbbell-curl': 'dumbbell',
+  'lying-dumbbell-extension': 'dumbbell',
+  'dumbbell-rdl': 'dumbbell',
+  'dumbbell-reverse-lunge': 'dumbbell',
+  'dumbbell-calf-raise': 'dumbbell',
+  'bent-over-dumbbell-row': 'dumbbell',
+  'dumbbell-reverse-fly': 'dumbbell',
+  'dumbbell-split-squat': 'dumbbell',
+  'weighted-glute-bridge': 'added',
+  'prone-w': 'body',
+  'wall-slide': 'body',
+  'self-resisted-curl': 'body',
+  'shoulder-taps': 'body',
+  'bodyweight-squat': 'body',
+  'reverse-lunge': 'body',
+  'glute-bridge': 'body',
+  'bodyweight-calf-raise': 'body',
+  'pike-push-up': 'body',
+  'reverse-snow-angel': 'body',
+  'close-push-up': 'body',
+  'prone-t': 'body',
+  'single-leg-bridge': 'body',
+  'bridge-walkout': 'body',
+  'single-leg-calf-raise': 'body',
 }
 
 export function canTrack(exercise: Exercise): exercise is SetExercise {
@@ -32,6 +57,7 @@ export function kindOf(exercise: SetExercise): MeasurementKind {
 }
 
 export function defaultSettings(exercise: SetExercise): WeightSettings {
+  if (exercise.id === 'suitcase-march') return { mode: 'dumbbell', unit: 'kg' }
   return { mode: 'seconds' in exercise ? 'none' : defaultModes[exercise.id] ?? 'total', unit: 'kg' }
 }
 
@@ -90,11 +116,12 @@ export function suggestSets(
 }
 
 // Al editar se conservan las series compatibles y las adicionales, incluso sin check general.
-export function reconcileSets(records: ExercisePerformance[], workout: Workout) {
+export function reconcileSets(records: ExercisePerformance[], workout: Workout, switching = false) {
   const exercises = workout.groups.flatMap((group) => group.exercises).filter(canTrack)
   const removed: ExercisePerformance[] = []
   const resized: ExercisePerformance[] = []
   const lost: string[] = []
+  const affected = new Set<string>()
   for (const record of records) {
     const exercise = exercises.find((item) => item.id === record.exerciseId)
     let discarded = record.sets
@@ -102,16 +129,30 @@ export function reconcileSets(records: ExercisePerformance[], workout: Workout) 
       const planned = record.sets.filter((set) => !set.additional)
       if (planned.length === exercise.sets) continue
       discarded = planned.slice(exercise.sets)
-      const rows = plannedSets(exercise.sets).map((row, index) => planned[index] ?? row)
-      const sets = rows.concat(record.sets.filter((set) => set.additional))
+      // Al cambiar de modalidad una serie ya hecha puede quedar fuera del nuevo
+      // objetivo. Mantenerla como adicional y recuperar su posición al volver.
+      const extra = record.sets.filter((set) => set.additional)
+      if (switching) {
+        extra.unshift(...discarded.filter(hasValues).map((set) => ({ ...set, additional: true })))
+        discarded = []
+      }
+      const rows = plannedSets(exercise.sets).map((row, index) => {
+        if (planned[index]) return planned[index]
+        const saved = extra.findIndex((set) => set.id === row.id)
+        return saved < 0 ? row : { ...extra.splice(saved, 1)[0]!, additional: false }
+      })
+      const sets = rows.concat(extra)
       resized.push({ ...record, sets })
     } else {
       removed.push(record)
     }
     for (const set of discarded) {
       // Una corrección en otra pestaña invalida la confirmación anterior.
-      if (hasValues(set) || set.additional) lost.push(JSON.stringify([record.exerciseId, set]))
+      if (hasValues(set) || set.additional) {
+        affected.add(record.exerciseId)
+        lost.push(JSON.stringify([record.exerciseId, set]))
+      }
     }
   }
-  return { removed, resized, lost }
+  return { removed, resized, lost, affected }
 }

@@ -1,6 +1,6 @@
 import type { ExerciseDefinition, ExerciseGroup, Workout } from '../types/workout'
 
-function group(
+export function group(
   id: ExerciseGroup['id'],
   name: string,
   exercises: ExerciseDefinition[],

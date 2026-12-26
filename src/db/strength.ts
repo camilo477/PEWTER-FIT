@@ -3,7 +3,7 @@ import { weeklyRoutine } from '../data/weeklyRoutine'
 import { canTrack } from '../performance'
 import { strengthTrends } from '../strength'
 import type { Workout } from '../types/workout'
-import { db, performances, sessions, templateVersions } from './database'
+import { db, modeTemplates, performances, sessions, templateVersions } from './database'
 
 export interface StrengthExercise {
   id: string
@@ -27,9 +27,10 @@ export function readStrengthExercises(today: string) {
     }
   }
 
-  return db.transaction('r', sessions, templateVersions, async () => {
+  return db.transaction('r', sessions, templateVersions, modeTemplates, async () => {
     for (const workout of weeklyRoutine) collect(workout, '')
     await templateVersions.each(({ workout, effectiveFrom }) => collect(workout, effectiveFrom))
+    await modeTemplates.each(({ workout, effectiveFrom }) => collect(workout, effectiveFrom))
     // Cada registro de series fija una copia de su rutina con el nombre del ejercicio.
     await sessions.each(({ workoutSnapshot, date }) => collect(workoutSnapshot, date))
     return [...exercises.values()]

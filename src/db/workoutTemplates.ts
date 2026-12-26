@@ -1,8 +1,9 @@
 import Dexie from 'dexie'
 import { weeklyRoutine } from '../data/weeklyRoutine'
+import { originalForMode } from '../data/workoutModes'
 import { withoutRounds } from '../exercises'
-import type { WeeklyPlan, Workout } from '../types/workout'
-import { templateVersions } from './database'
+import type { WeeklyPlan, Workout, WorkoutMode } from '../types/workout'
+import { modeTemplates, templateVersions } from './database'
 
 // Para cada día semanal basta la versión vigente al inicio y los cambios del mes.
 export async function readMonthTemplates(first: string, last: string) {
@@ -20,28 +21,32 @@ export async function readMonthTemplates(first: string, last: string) {
   }
 }
 
-export async function readWeeklyPlan(date: string, original: Workout): Promise<WeeklyPlan> {
+export async function readWeeklyPlan(date: string, day: Workout, alternative?: WorkoutMode): Promise<WeeklyPlan> {
+  const original = alternative ? originalForMode(day, alternative) : day
   const { weekday } = original
-  const key = [weekday, date]
+  const versions = alternative ? modeTemplates : templateVersions
+  const prefix = alternative ? [weekday, alternative] : [weekday]
+  const key = [...prefix, date]
   // Las fechas locales YYYY-MM-DD se ordenan cronológicamente dentro de cada día.
-  const [active, [next]] = await Promise.all([
-    templateVersions.where(':id').between([weekday, Dexie.minKey], key, true, true).last(),
-    templateVersions.where(':id').between(key, [weekday, Dexie.maxKey], false, true)
-      .limit(1).primaryKeys(),
+  const [active, next] = await Promise.all([
+    versions.where(':id').between([...prefix, Dexie.minKey], key, true, true).last(),
+    versions.where(':id').between(key, [...prefix, Dexie.maxKey], false, true).first(),
   ])
 
-  return { original, usual: active?.workout ?? original, nextEffectiveFrom: next?.[1] }
+  return { original, alternative, usual: active?.workout ?? original, nextEffectiveFrom: next?.effectiveFrom }
 }
 
 // Se ejecuta en la misma transacción que la escritura de la sesión.
-export async function saveTemplateVersion(date: string, workout: Workout, now: string) {
+export async function saveTemplateVersion(date: string, workout: Workout, now: string, mode?: WorkoutMode) {
   const { weekday } = workout
-  const previous = await templateVersions.get([weekday, date])
-  await templateVersions.put({
+  const previous = mode ? await modeTemplates.get([weekday, mode, date]) : await templateVersions.get([weekday, date])
+  const version = {
     weekday,
     effectiveFrom: date,
     workout: withoutRounds(workout),
     createdAt: previous?.createdAt ?? now,
     updatedAt: now,
-  })
+  }
+  if (mode) await modeTemplates.put({ ...version, mode })
+  else await templateVersions.put(version)
 }

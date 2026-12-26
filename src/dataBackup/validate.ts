@@ -1,4 +1,5 @@
 import { includesCardio } from '../cardio'
+import { defaultMode, workoutModes } from '../data/workoutModes'
 import { categories } from '../editor/exerciseForm'
 import { checkIds } from '../exercises'
 import { dateId, localDate } from '../localDate'
@@ -122,14 +123,40 @@ function validWorkouts(data: BackupData) {
     validWorkout(version.workout, version.effectiveFrom)
     check(version.weekday === version.workout.weekday)
   }
+  unique(data.modeTemplates, (item) => item.mode + ':' + item.effectiveFrom)
+  for (const version of data.modeTemplates) {
+    fields(version, 'weekday mode effectiveFrom workout createdAt updatedAt')
+    check(timestamp(version.createdAt) && timestamp(version.updatedAt) && date(version.effectiveFrom))
+    validWorkout(version.workout, version.effectiveFrom)
+    const { weekday, mode } = version
+    check(weekday === version.workout.weekday && weekday >= 1 && weekday <= 5 && !version.workout.isRest)
+    check(typeof mode === 'string' && Object.hasOwn(workoutModes, mode) && mode !== defaultMode(weekday))
+  }
 
   unique(data.sessions, (session) => session.date)
   const snapshots = new Map<string, Workout>()
   for (const session of data.sessions) {
-    fields(session, 'date workoutId workoutSnapshot completedIds stopwatch followsTemplate createdAt updatedAt')
+    fields(session, 'date workoutId workoutSnapshot alternative otherWorkouts completedIds stopwatch followsTemplate createdAt updatedAt')
     check(date(session.date) && timestamp(session.createdAt) && timestamp(session.updatedAt))
     const checks = validWorkout(session.workoutSnapshot, session.date)
     check(session.workoutId === session.workoutSnapshot.id)
+    const { alternative, otherWorkouts, workoutSnapshot } = session
+    if (alternative !== undefined || otherWorkouts !== undefined) {
+      const { weekday } = workoutSnapshot
+      check(weekday >= 1 && weekday <= 5 && !workoutSnapshot.isRest)
+      const usual = defaultMode(weekday)
+      if (alternative !== undefined) {
+        check(typeof alternative === 'string' && Object.hasOwn(workoutModes, alternative) &&
+          alternative !== usual && !session.followsTemplate)
+      }
+      check(otherWorkouts)
+      fields(otherWorkouts, Object.keys(workoutModes).join(' '))
+      for (const [mode, copy] of Object.entries(otherWorkouts)) {
+        check(mode !== (alternative ?? usual))
+        validWorkout(copy, session.date)
+        check(!copy.isRest)
+      }
+    }
     unique(session.completedIds, (key) => key)
     check(session.completedIds.every((key) => checks.has(key)))
     const watch = session.stopwatch
@@ -236,7 +263,7 @@ function validVideos(data: BackupData) {
 }
 
 export function validateData(data: BackupData) {
-  fields(data, 'sessions templateVersions performances weightPreferences timerPreferences exerciseRests ' +
+  fields(data, 'sessions templateVersions modeTemplates performances weightPreferences timerPreferences exerciseRests ' +
     'cardioRecords flexibilityMeasurements bodyMeasurements bodySettings videoAssociations')
   validWorkouts(data)
   validPreferences(data)
@@ -250,12 +277,17 @@ export async function parseBackup(text: string): Promise<Backup> {
     fields(parsed, 'appId formatVersion schemaVersion exportedAt data checksum')
     const { checksum: expected, ...backup } = parsed
     if (backup.appId !== appId) throw new BackupError('Elige una copia de datos de Pewter Fit.')
-    if (backup.formatVersion !== formatVersion || backup.schemaVersion !== schemaVersion) {
+    if (backup.formatVersion !== formatVersion || ![9, schemaVersion].includes(backup.schemaVersion)) {
       throw new BackupError('Esta versión de la copia no es compatible con la aplicación.')
     }
     check(timestamp(backup.exportedAt))
-    validateData(backup.data)
     check(typeof expected === 'string' && expected === await checksum(backup))
+    // Validar la huella del archivo original antes de adaptar una copia de 1.0.0.
+    if (backup.schemaVersion === 9) {
+      check(backup.data.modeTemplates === undefined)
+      backup.data.modeTemplates = []
+    }
+    validateData(backup.data)
     return backup
   } catch (error) {
     if (error instanceof BackupError) throw error

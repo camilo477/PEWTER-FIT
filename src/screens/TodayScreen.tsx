@@ -40,6 +40,7 @@ export function TodayScreen({ date, today, session, onSelect, onEdit }: TodayScr
         <WorkoutSummary
           key={`summary-${date}-${revision}`}
           workout={workout}
+          alternative={session.plan?.alternative}
           completed={count}
           total={total}
           completedSets={completedSets}
@@ -53,11 +54,12 @@ export function TodayScreen({ date, today, session, onSelect, onEdit }: TodayScr
         />
       )}
       {workout && !workout.isRest && total > 0 && (
-        <div key={`${date}-${revision}`} className="mt-6">
+        <div key={`${date}-${revision}-${workout.id}`} className="mt-6">
           <fieldset className="min-w-0 space-y-6" disabled={blocked}>
             <ExerciseList
               date={date}
-              groups={workout.groups}
+              workout={workout}
+              alternative={session.plan?.alternative}
               records={records}
               cardio={session.cardio}
               completed={completed}

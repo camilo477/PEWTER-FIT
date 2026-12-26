@@ -1,5 +1,6 @@
 export type Category = 'warmup' | 'cardio' | 'strength' | 'stability' | 'return' | 'flexibility'
 export type Per = 'side' | 'leg'
+export type WorkoutMode = 'gym' | 'dumbbells' | 'bodyweight'
 
 interface NamedItem {
   id: string
@@ -60,6 +61,9 @@ export interface WorkoutSession {
   date: string
   workoutId: string
   workoutSnapshot: Workout
+  // Sin este campo se usa la modalidad semanal, también en las sesiones de 1.0.0.
+  alternative?: WorkoutMode
+  otherWorkouts?: Partial<Record<WorkoutMode, Workout>>
   // Solo marcas manuales. La finalización por series se calcula al leer la fecha.
   completedIds: string[]
   stopwatch?: WorkoutStopwatch
@@ -78,6 +82,7 @@ export interface WorkoutTemplateVersion {
 }
 
 export interface WeeklyPlan {
+  alternative?: WorkoutMode
   original: Workout
   usual: Workout
   nextEffectiveFrom?: string

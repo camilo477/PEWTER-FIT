@@ -2,9 +2,11 @@ import { useEffect, useState } from 'react'
 import { Navigation, Pencil } from 'lucide-react'
 import { initialActivity, type Activity, type CardioRecord } from '../../cardio'
 import { pinCardioSession } from '../../db/cardio'
+import { saveWorkoutSession, WorkoutChangeError } from '../../db/workoutSessions'
+import { wednesdaySwap } from '../../data/workoutModes'
 import { useExercisePanel } from '../../hooks/useExercisePanel'
 import { nativeCardio, type Access, type NativeRoute } from '../../nativeCardio'
-import type { Exercise } from '../../types/workout'
+import type { Exercise, Workout } from '../../types/workout'
 import { Dialog } from '../Dialog'
 import { ActivityChoice, CardioForm, RouteMetrics } from './CardioForm'
 import { useTracking } from './CardioProvider'
@@ -13,17 +15,34 @@ interface CardioPanelProps {
   date: string
   exercise: Exercise
   records: CardioRecord[]
+  wednesday?: Workout
 }
 
-export function CardioPanel({ date, exercise, records }: CardioPanelProps) {
+export function CardioPanel({ date, exercise, records, wednesday }: CardioPanelProps) {
   const panel = useExercisePanel()
   const { route, access, show } = useTracking()
   const [activity, setActivity] = useState(() => initialActivity(exercise))
   const [form, setForm] = useState<CardioRecord | 'new'>()
+  const [error, setError] = useState('')
+  const swap = wednesday && !records.length && !route && wednesdaySwap(exercise)
   const current = route?.date === date && route.exerciseId === exercise.id && route.status !== 'pending'
+
+  async function changeCardio() {
+    if (!wednesday) return
+    try {
+      const result = await saveWorkoutSession(date, wednesday, 'date', { swapCardio: exercise.id })
+      if (result) setError('Ya hay resultados. Se conservó el ejercicio original.')
+    } catch (cause) {
+      setError(cause instanceof WorkoutChangeError ? cause.message : 'No se pudo cambiar el cardio.')
+    }
+  }
 
   return (
     <div ref={panel} id={`sets-${exercise.id}`} className="space-y-3 border-t border-divider py-3 text-sm">
+      {swap && <button type="button" className="min-h-11 w-full font-medium text-accent" onClick={changeCardio}>
+        Usar «{swap.name}» esta fecha
+      </button>}
+      {error && <p role="alert" className="text-accent">{error}</p>}
       {records.map((record, index) => (
         <div key={record.id} className="pb-1">
           <div className="flex items-center justify-between font-medium">

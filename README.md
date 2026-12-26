@@ -1,4 +1,4 @@
-# Pewter Fit 1.0.0
+# Pewter Fit 1.1.0
 
 Aplicación personal de entrenamiento de fuerza, cardio y movilidad para
 web y Android. Ambas versiones comparten el mismo frontend React. La rutina
@@ -13,8 +13,11 @@ puedes trasladarlos mediante [copias JSON y ZIP](#copias-de-seguridad).
 
 ## Instalar la versión personal en Android
 
-La primera Release es `PewterFit-1.0.0.apk` (código 2). Copia el instalador
-de `releases/` al teléfono por USB y ábrelo desde el gestor de archivos.
+La Release `PewterFit-1.1.0.apk` (código 3) actualiza la 1.0.0 (código 2)
+con el mismo paquete, certificado y origen interno. Haz una copia de los
+datos y vídeos antes de actualizar. Copia el instalador de `releases/`
+al teléfono por USB, ábrelo desde el gestor de archivos y elige **Actualizar**.
+Si Android rechaza la firma, conserva la instalación y sus datos.
 Si Android pide permiso para instalar desde esa fuente, concédelo solo
 para esta instalación. El instalador y las claves quedan fuera de Git.
 
@@ -45,6 +48,36 @@ y la marca indica si se completó toda la rutina.
 
 La barra inferior permite consultar **Calendario** y **Progreso**, o regresar
 a la fecha actual con **Hoy**.
+
+### Elegir dónde entrenar
+
+Debajo del nombre del entrenamiento en **Hoy**, toca la modalidad y elige
+**Gimnasio**, **Casa con pesas** o **Casa sin pesas**. La elección queda
+guardada solo para la fecha seleccionada. Vuelve a elegir una modalidad
+para recuperar los ejercicios que habías personalizado en esa fecha.
+
+Los lunes, martes, jueves y viernes empiezan en Gimnasio. En casa tienes
+5 minutos de calentamiento y 8 de marcha rápida en el sitio, sin saltos.
+La opción con pesas solo requiere dos mancuernas y espacio en el suelo.
+Sin pesas basta con el suelo y una pared. Los ejercicios de espalda sin
+equipo trabajan el control escapular y tienen registros distintos de los
+remos y las dominadas. Consulta las [15 rutinas con sus cantidades](docs/RUTINAS.md).
+
+El miércoles empieza en Casa sin pesas y conserva el plan de casa y parque.
+Si prefieres quedarte en casa, antes de iniciar el cronómetro o registrar
+el cardio, toca **Trote suave por el barrio** y elige **Usar «Marcha rápida
+en el sitio» esta fecha**. La duración sigue siendo de 15 a 25 minutos.
+Puedes usar la pared para la sentadilla profunda asistida. Sábado y domingo
+siguen siendo descansos por defecto.
+
+La aplicación conserva los resultados compatibles. Si el objetivo incluye
+menos series, las que ya tienen valores se mantienen como adicionales.
+Si hay datos incompatibles, revisa los ejercicios y las cantidades del aviso
+antes de decidir. **Cancelar** deja la sesión intacta. Confirmar elimina
+esos resultados incluso si después recuperas la rutina. Para cambiar de
+modalidad, finaliza el cronómetro, cierra los temporizadores y guarda o
+descarta los recorridos GPS pendientes de esa fecha. La duración finalizada
+se conserva.
 
 ## Copias de seguridad
 
@@ -91,7 +124,10 @@ sus datos por separado.
 
 ### Formato y límites de las copias
 
-El JSON usa el formato 1 y el esquema 9 de IndexedDB. El ZIP tiene un
+El JSON usa el formato 1 y el esquema 10 de IndexedDB. Incluye la modalidad
+de cada sesión, las demás rutinas guardadas para esa fecha y las plantillas
+de cada modalidad. La versión 1.1.0 también restaura los JSON del esquema 9
+de la 1.0.0. Para restaurar un JSON nuevo usa la versión 1.1.0. El ZIP tiene un
 `manifest.json` independiente de versión 1 y conserva los originales sin
 recompresión. Pewter Fit comprueba las rutas, tipos, tamaños, CRC e
 identificadores de contenido antes de ofrecer la restauración. Utiliza
@@ -341,12 +377,16 @@ descripción. Solo el nombre es obligatorio.
 Al pulsar **Guardar cambios**, elige dónde aplicar el borrador.
 
 - **Solo esta fecha** guarda una sesión independiente, incluso sin marcas.
+- En una modalidad alternativa, **Esta y futuras ocasiones** guarda los
+  cambios para esa modalidad del mismo día de la semana. Por ejemplo, el
+  próximo lunes se abrirá en Gimnasio y, al elegir Casa con pesas, se usará
+  tu versión de Torso A. Las fechas con una copia propia la conservan.
 - **Este viernes y los siguientes** guarda la sesión elegida y actualiza la
-  plantilla para los viernes siguientes sin sesión propia. El día se adapta
+  plantilla habitual para los viernes siguientes sin sesión propia. El día se adapta
   a la fecha seleccionada. Si ya programaste otro cambio posterior, el
   diálogo muestra cuándo entrará en vigor.
 
-Ambas opciones conservan las marcas de los ejercicios que siguen en la sesión.
+Estas opciones conservan las marcas de los ejercicios que siguen en la sesión.
 La aplicación conserva las series compatibles y pide confirmación antes de
 quitar marcas o datos registrados. **Cancelar** en el diálogo permite volver
 al borrador.
@@ -357,7 +397,9 @@ En un día de descanso, abre los tres puntos y elige **Crear entrenamiento**.
 Ponle un nombre y agrega al menos un ejercicio antes de guardar.
 
 Para descansar un día de entrenamiento, selecciona **Convertir en descanso**
-en el editor. Revisa el borrador y elige el alcance al guardar. Si ya tienes
+en el editor. Desde una modalidad alternativa el descanso se aplica solo
+a esa fecha. Para programarlo cada semana, usa la modalidad habitual.
+Revisa el borrador y elige el alcance al guardar. Si ya tienes
 marcas, series, recorridos o tiempo registrado, **Desde la próxima semana** conserva la sesión actual y su progreso.
 Si ya hay una versión programada para esa misma semana, se respeta.
 
@@ -374,7 +416,9 @@ se guarda al confirmar los cambios y comparte el archivo local sin duplicarlo.
 ### Recuperar una rutina
 
 En los tres puntos del editor puedes sustituir el borrador y revisarlo antes
-de guardar.
+de guardar. En una modalidad alternativa, las dos acciones recuperan la
+plantilla personalizada o la original de esa modalidad para la fecha.
+Usa el selector de Hoy para cambiar de modalidad.
 
 - **Recuperar rutina habitual** carga la plantilla semanal vigente en esa
   fecha. Para deshacer una excepción, elige **Solo esta fecha** después de
@@ -405,7 +449,13 @@ elimina esa copia del navegador y el archivo original sigue en tu dispositivo.
 
 ## Guardado local
 
-La versión 9 de `PewterFitDB` añade `bodyMeasurements` para el peso y la
+La versión 10 de `PewterFitDB` añade `modeTemplates`, con versiones por día
+de la semana, modalidad y fecha de inicio. La migración no reescribe las
+sesiones ni las plantillas semanales existentes. Las copias de modalidades
+inactivas contienen solo la rutina. El calendario y las gráficas consultan
+los resultados de la sesión activa de cada fecha.
+
+La versión 9 añadió `bodyMeasurements` para el peso y la
 cintura, con un único registro por fecha local, y `bodySettings` para
 la altura. Conserva las tablas y los datos anteriores, incluidas las
 mediciones de flexibilidad en `flexibilityMeasurements`. Las mediciones
@@ -460,6 +510,10 @@ Para abrir la web necesitas el servidor local. La PWA queda aplazada
 indefinidamente. La APK lleva los recursos web integrados.
 
 ## Compilación web
+
+`node --test tests/workoutModes.test.mjs` comprueba las rutinas, la
+conservación del progreso compatible y los formatos de respaldo sin abrir
+la base de datos del usuario.
 
 ```bash
 npm run build
@@ -538,7 +592,7 @@ El proceso compila TypeScript y Vite, sincroniza Capacitor, ejecuta
 `assembleRelease` y verifica el certificado con `apksigner`. Comprueba con
 `aapt` el identificador, la versión y que la APK no sea depurable. Conserva
 el original en `android/app/build/outputs/apk/release/app-release.apk` y
-copia el instalador verificado a `releases/PewterFit-1.0.0.apk`.
+copia el instalador verificado a `releases/PewterFit-1.1.0.apk`.
 
 Para instalar por USB, autoriza el computador en el teléfono y ejecuta
 `npm run android:install:release`. El comando genera y verifica la APK,

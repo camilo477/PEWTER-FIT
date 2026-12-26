@@ -1,15 +1,18 @@
 import { Clock3, Ellipsis, Pause, Play, Timer } from 'lucide-react'
 import { useState } from 'react'
 import { saveStopwatch } from '../db/workoutSessions'
+import { workoutModes } from '../data/workoutModes'
 import { workoutDetails } from '../exercises'
 import { localDate } from '../localDate'
 import { formatDuration, type StopwatchAction } from '../stopwatch'
-import type { Workout, WorkoutStopwatch } from '../types/workout'
+import type { Workout, WorkoutMode, WorkoutStopwatch } from '../types/workout'
+import { WorkoutModeSelector } from './WorkoutModeSelector'
 import { ElapsedTime, FinishWorkoutDialog, SessionSummary } from './WorkoutTime'
 import { VideoActions } from './video/VideoActions'
 
 interface WorkoutSummaryProps {
   workout: Workout
+  alternative?: WorkoutMode
   completed: number
   total: number
   completedSets: number
@@ -23,14 +26,18 @@ interface WorkoutSummaryProps {
 }
 
 export function WorkoutSummary({
-  workout, completed, total, completedSets, date, today, activeDate, stopwatch, savingProgress, onSelect, onEdit,
+  workout, alternative, completed, total, completedSets, date, today, activeDate, stopwatch, savingProgress, onSelect, onEdit,
 }: WorkoutSummaryProps) {
   const [dialog, setDialog] = useState<'finish' | 'summary'>()
   const [saving, setSaving] = useState(false)
   const [error, setError] = useState('')
   const unit = total === 1 ? 'ejercicio' : 'ejercicios'
   const hasProgress = !workout.isRest && total > 0
-  const details = workoutDetails(workout)
+  const selectable = hasProgress && workout.weekday > 0 && workout.weekday < 6
+  const location = workout.location
+  const showLocation = location && location !== 'Smart Fit' && location !== 'Casa y parque' &&
+    !Object.values(workoutModes).includes(location)
+  const details = selectable && !showLocation ? workout.description : workoutDetails(workout)
   const canStart = hasProgress && date === today && !activeDate
   const paused = stopwatch?.status === 'paused'
   const finished = stopwatch?.status === 'finished'
@@ -78,13 +85,17 @@ export function WorkoutSummary({
         </div>
       </div>
       <div className="mt-1 flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1 text-sm text-muted">
-        {details && <p className="min-w-0 wrap-anywhere">{details}</p>}
+        {selectable ? (
+          <WorkoutModeSelector key={alternative} date={date} workout={workout}
+            alternative={alternative} disabled={savingProgress || saving} />
+        ) : details && <p className="min-w-0 wrap-anywhere">{details}</p>}
         {hasProgress && (
           <p className="ml-auto text-[0.8125rem] tabular-nums">
             <span className="font-semibold text-primary">{completed} de {total}</span> {unit}
           </p>
         )}
       </div>
+      {selectable && details && <p className="mt-1 text-sm text-muted wrap-anywhere">{details}</p>}
       {hasProgress && (
         <div
           role="progressbar"

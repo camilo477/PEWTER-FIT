@@ -4,11 +4,11 @@ import type { FlexibilityMeasurement } from '../db/flexibility'
 import type { ExercisePerformance, WeightSettings } from '../types/performance'
 import type { TimerPreferences } from '../types/timer'
 import type { VideoAssociation } from '../types/video'
-import type { WorkoutSession, WorkoutTemplateVersion } from '../types/workout'
+import type { WorkoutMode, WorkoutSession, WorkoutTemplateVersion } from '../types/workout'
 
 export const appId = 'lat.camiska.pewterfit'
 export const formatVersion = 1
-export const schemaVersion = 9
+export const schemaVersion = 10
 
 export class BackupError extends Error {}
 
@@ -18,6 +18,7 @@ type Entry<K, V> = { key: K; value: V }
 export interface BackupData {
   sessions: WorkoutSession[]
   templateVersions: WorkoutTemplateVersion[]
+  modeTemplates: (WorkoutTemplateVersion & { mode: WorkoutMode })[]
   performances: ExercisePerformance[]
   weightPreferences: (WeightSettings & { exerciseId: string })[]
   timerPreferences: Entry<'global', TimerPreferences>[]
